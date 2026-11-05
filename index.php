@@ -30,6 +30,74 @@ if ($db) {
         }
     } catch (Exception $e) {}
 }
+
+// Fetch Dynamic Festival Management Members
+$festivalManagement = [];
+if ($db) {
+    try {
+        $db->exec("CREATE TABLE IF NOT EXISTS festival_management (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            name VARCHAR(255) NOT NULL,
+            role VARCHAR(255) NOT NULL,
+            photo VARCHAR(255) DEFAULT NULL,
+            display_order INT DEFAULT 0,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )");
+        $stmt = $db->query("SELECT * FROM festival_management ORDER BY display_order ASC, id ASC");
+        if ($stmt) {
+            $festivalManagement = $stmt->fetchAll();
+        }
+    } catch (Exception $e) {
+        $festivalManagement = [];
+    }
+}
+
+// Fallback to settings or default members if no records exist in DB
+if (empty($festivalManagement)) {
+    $festivalManagement = [
+        [
+            'name' => getSetting('welcome_chairman_name', 'Sourav Chakraborty'),
+            'role' => getSetting('welcome_chairman_label', 'Festival Chairman'),
+            'photo' => ''
+        ],
+        [
+            'name' => getSetting('welcome_director_name', 'Raju Biswas'),
+            'role' => getSetting('welcome_director_label', 'Festival Director'),
+            'photo' => ''
+        ],
+        [
+            'name' => getSetting('welcome_advisor_name', 'Dr. Amit Chaudhuri'),
+            'role' => getSetting('welcome_advisor_label', 'Chief Advisor'),
+            'photo' => ''
+        ]
+    ];
+}
+
+// Fetch "Why Submit" bullet points
+$whyBulletsJson = getSetting('welcome_why_bullets');
+$whyBullets = [];
+if (!empty($whyBulletsJson)) {
+    $decoded = json_decode($whyBulletsJson, true);
+    if (is_array($decoded) && !empty($decoded)) {
+        $whyBullets = $decoded;
+    }
+}
+if (empty($whyBullets)) {
+    for ($i = 1; $i <= 8; $i++) {
+        $bullet = getSetting("welcome_bullet_$i");
+        if (!empty($bullet)) {
+            $whyBullets[] = $bullet;
+        }
+    }
+}
+if (empty($whyBullets)) {
+    $whyBullets = [
+        'An internationally acclaimed platform celebrating independent cinema',
+        'A vibrant hybrid ecosystem connecting filmmakers, cinephiles, and creators',
+        'Diverse genres, formats, and storytelling styles encouraged',
+        'A festival rooted in creativity, collaboration, and cultural exchange'
+    ];
+}
 ?>
 
 <!-- Top Image Slider Section -->
@@ -94,39 +162,56 @@ if ($db) {
                 <!-- Festival Committee Info -->
                 <div class="committee-info mb-4 bg-light p-4 border rounded shadow-sm position-relative overflow-hidden">
                     <div style="position: absolute; right: -20px; bottom: -20px; font-size: 8rem; color: rgba(3,27,51,0.02); pointer-events: none; font-family: 'Cinzel', serif;">IBIFF</div>
-                    <h5 class="fw-bold text-navy mb-3 border-bottom pb-2 font-cinzel" style="font-size: 1.15rem; letter-spacing: 0.5px;">
-                        <?php echo htmlspecialchars(getSetting('welcome_committee_title', 'FESTIVAL MANAGEMENT')); ?>
+                    <h5 class="fw-bold text-navy mb-3 border-bottom pb-2 font-cinzel d-flex align-items-center" style="font-size: 1.15rem; letter-spacing: 0.5px;">
+                        <i class="fas fa-users-cog text-red me-2"></i>
+                        <span><?php echo htmlspecialchars(getSetting('welcome_committee_title', 'FESTIVAL MANAGEMENT')); ?></span>
                     </h5>
-                    <p class="mb-2 text-dark d-flex justify-content-between align-items-center">
-                        <span><i class="fas fa-user-tie me-2 text-red"></i> <strong class="text-navy"><?php echo htmlspecialchars(getSetting('welcome_chairman_label', 'Festival Chairman')); ?>:</strong></span> 
-                        <span class="text-red font-barlow fw-bold" style="font-size: 1.05rem;"><?php echo htmlspecialchars(getSetting('welcome_chairman_name', 'Sourav Chakraborty')); ?></span>
-                    </p>
-                    <p class="mb-2 text-dark d-flex justify-content-between align-items-center">
-                        <span><i class="fas fa-user me-2 text-red"></i> <strong class="text-navy"><?php echo htmlspecialchars(getSetting('welcome_director_label', 'Festival Director')); ?>:</strong></span> 
-                        <span class="text-red font-barlow fw-bold" style="font-size: 1.05rem;"><?php echo htmlspecialchars(getSetting('welcome_director_name', 'Raju Biswas')); ?></span>
-                    </p>
-                    <p class="mb-2 text-dark d-flex justify-content-between align-items-center">
-                        <span><i class="fas fa-award me-2 text-red"></i> <strong class="text-navy"><?php echo htmlspecialchars(getSetting('welcome_advisor_label', 'Chief Advisor')); ?>:</strong></span> 
-                        <span class="text-red font-barlow fw-bold" style="font-size: 1.05rem;"><?php echo htmlspecialchars(getSetting('welcome_advisor_name', 'Dr. Amit Chaudhuri')); ?></span>
-                    </p>
+                    
+                    <div class="committee-members-grid row g-3">
+                        <?php foreach ($festivalManagement as $member): 
+                            $photo = !empty($member['photo']) ? htmlspecialchars($member['photo']) : '';
+                            $hasValidPhoto = (!empty($photo) && (file_exists(__DIR__ . '/' . $photo) || str_starts_with($photo, 'http')));
+                        ?>
+                        <div class="col-12 <?php echo count($festivalManagement) > 2 ? 'col-sm-6' : 'col-12'; ?>">
+                            <div class="member-card d-flex align-items-center p-2 bg-white rounded border shadow-sm transition-hover h-100">
+                                <div class="member-photo-container flex-shrink-0 me-3">
+                                    <?php if ($hasValidPhoto): ?>
+                                        <img src="<?php echo $photo; ?>" alt="<?php echo htmlspecialchars($member['name']); ?>" class="rounded-circle border border-2 border-danger-subtle shadow-xs" style="width: 52px; height: 52px; object-fit: cover;">
+                                    <?php else: ?>
+                                        <div class="rounded-circle bg-light d-flex align-items-center justify-content-center border border-2 border-danger-subtle shadow-xs text-red" style="width: 52px; height: 52px; font-size: 1.3rem;">
+                                            <i class="fas fa-user-tie"></i>
+                                        </div>
+                                    <?php endif; ?>
+                                </div>
+                                <div class="member-info-container overflow-hidden">
+                                    <span class="badge bg-danger-subtle text-red border border-danger-subtle px-2 py-1 mb-1 text-uppercase fw-bold" style="font-size: 0.7rem; letter-spacing: 0.5px;">
+                                        <?php echo htmlspecialchars($member['role']); ?>
+                                    </span>
+                                    <h6 class="mb-0 text-navy font-barlow fw-bold text-truncate" style="font-size: 1.05rem;" title="<?php echo htmlspecialchars($member['name']); ?>">
+                                        <?php echo htmlspecialchars($member['name']); ?>
+                                    </h6>
+                                </div>
+                            </div>
+                        </div>
+                        <?php endforeach; ?>
+                    </div>
                 </div>
 
                 <div class="separator-line" style="width: 100%; height: 1px; background-color: var(--border-color); margin: 30px 0;"></div>
 
                 <!-- Why Submit list -->
-                <h5 class="fw-bold text-navy mb-3 font-cinzel text-uppercase" style="font-size: 1.1rem; letter-spacing: 0.5px;">Why submit your film?</h5>
+                <h5 class="fw-bold text-navy mb-3 font-cinzel text-uppercase" style="font-size: 1.1rem; letter-spacing: 0.5px;">
+                    <?php echo htmlspecialchars(getSetting('welcome_why_title', 'Why submit your film?')); ?>
+                </h5>
                 <ul class="list-unstyled welcome-list mb-5">
-                    <?php for ($i = 1; $i <= 4; $i++): 
-                        $bullet = getSetting("welcome_bullet_$i");
-                        if (!empty($bullet)):
-                    ?>
+                    <?php foreach ($whyBullets as $bullet): ?>
                         <li><?php echo htmlspecialchars($bullet); ?></li>
-                    <?php endif; endfor; ?>
+                    <?php endforeach; ?>
                 </ul>
                 
                 <div class="cta-actions">
-                    <a href="<?php echo htmlspecialchars(getSetting('hero_cta_url_2', 'https://filmfreeway.com')); ?>" target="_blank" class="btn btn-premium btn-red btn-pulse px-5 py-3 fw-bold shadow">
-                        <i class="fab fa-wpforms me-2"></i> SUBMIT YOUR FILM
+                    <a href="<?php echo htmlspecialchars(getSetting('submit_film_link', getSetting('hero_cta_url_2', 'https://filmfreeway.com'))); ?>" target="_blank" class="btn btn-premium btn-red btn-pulse px-5 py-3 fw-bold shadow">
+                        <i class="fab fa-wpforms me-2"></i> <?php echo htmlspecialchars(getSetting('submit_film_text', 'SUBMIT YOUR FILM')); ?>
                     </a>
                 </div>
             </div>

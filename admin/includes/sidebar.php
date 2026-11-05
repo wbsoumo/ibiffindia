@@ -58,7 +58,7 @@
         <li class="nav-item">
           <a href="<?php echo $basePath; ?>welcome_settings.php" class="nav-link <?php echo basename($_SERVER['PHP_SELF']) == 'welcome_settings.php' ? 'active bg-gold' : ''; ?>">
             <i class="nav-icon fas fa-home"></i>
-            <p>Welcome Section</p>
+            <p>Welcome & Management</p>
           </a>
         </li>
         

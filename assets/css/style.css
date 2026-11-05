@@ -825,3 +825,31 @@ h4, h5, h6, .nav-link, .btn-premium {
 [data-aos] {
     transition-duration: 700ms !important;
 }
+
+/* Festival Management & Committee Cards */
+.committee-info {
+    border-color: rgba(3, 27, 51, 0.08) !important;
+}
+
+.member-card {
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    border-color: rgba(3, 27, 51, 0.08) !important;
+}
+
+.member-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(3, 27, 51, 0.09) !important;
+    border-color: var(--primary-red) !important;
+}
+
+.member-photo-container img {
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.bg-danger-subtle {
+    background-color: #fff1f2 !important;
+}
+
+.border-danger-subtle {
+    border-color: #fecdd3 !important;
+}

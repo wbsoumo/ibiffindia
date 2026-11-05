@@ -16,7 +16,7 @@
                 <li class="nav-item"><a class="nav-link" href="festivalinfo.php">Festival Info</a></li>
                 <li class="nav-item"><a class="nav-link" href="contact.php">Contact</a></li>
                 <li class="nav-item ms-lg-3">
-                    <a class="btn btn-red px-4 py-2 fw-bold rounded-0" href="<?php echo htmlspecialchars(getSetting('submit_film_link', 'https://filmfreeway.com')); ?>" target="_blank">SUBMIT FILM</a>
+                    <a class="btn btn-red px-4 py-2 fw-bold rounded-0" href="<?php echo htmlspecialchars(getSetting('submit_film_link', 'https://filmfreeway.com')); ?>" target="_blank"><?php echo htmlspecialchars(getSetting('submit_film_text', 'SUBMIT FILM')); ?></a>
                 </li>
             </ul>
         </div>

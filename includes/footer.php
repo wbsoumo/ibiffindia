@@ -25,7 +25,7 @@
                 <ul class="list-unstyled footer-links">
                     <li><a href="festivalinfo.php" class="text-white-50 text-decoration-none small fw-bold">SCHEDULE</a></li>
                     <li><a href="contact.php" class="text-white-50 text-decoration-none small fw-bold">CONTACT</a></li>
-                    <li><a href="https://filmfreeway.com" class="text-white-50 text-decoration-none small fw-bold">SUBMIT FILM</a></li>
+                    <li><a href="<?php echo htmlspecialchars(getSetting('submit_film_link', 'https://filmfreeway.com')); ?>" target="_blank" class="text-white-50 text-decoration-none small fw-bold"><?php echo htmlspecialchars(getSetting('submit_film_text', 'SUBMIT FILM')); ?></a></li>
                     <li><a href="privacy.php" class="text-white-50 text-decoration-none small fw-bold">PRIVACY</a></li>
                 </ul>
             </div>

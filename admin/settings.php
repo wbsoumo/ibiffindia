@@ -21,6 +21,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ':val' => trim($value),
                     ':key' => $key
                 ]);
+                if ($key === 'submit_film_link') {
+                    $db->prepare("UPDATE site_settings SET setting_value = :val WHERE setting_key = 'hero_cta_url_2'")->execute([':val' => trim($value)]);
+                }
             }
         }
 

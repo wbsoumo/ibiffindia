@@ -47,7 +47,26 @@ INSERT INTO site_settings (setting_key, setting_value, setting_type, setting_lab
 ('welcome_director_label', 'Festival Director', 'text', 'Director Role Label', 'Welcome'),
 ('welcome_director_name', 'Raju Biswas', 'text', 'Director Name', 'Welcome'),
 ('welcome_advisor_label', 'Chief Advisor', 'text', 'Advisor Role Label', 'Welcome'),
-('welcome_advisor_name', 'Dr. Amit Chaudhuri', 'text', 'Advisor Name', 'Welcome');
+('welcome_advisor_name', 'Dr. Amit Chaudhuri', 'text', 'Advisor Name', 'Welcome'),
+('welcome_why_title', 'Why submit your film?', 'text', 'Why Submit Section Title', 'Welcome'),
+('welcome_why_bullets', '["An internationally acclaimed platform celebrating independent cinema","A vibrant hybrid ecosystem connecting filmmakers, cinephiles, and creators","Diverse genres, formats, and storytelling styles encouraged","A festival rooted in creativity, collaboration, and cultural exchange"]', 'textarea', 'Why Submit Bullets JSON', 'Welcome'),
+('submit_film_link', 'https://filmfreeway.com', 'text', 'Global Submit Film URL', 'General Settings'),
+('submit_film_text', 'SUBMIT YOUR FILM', 'text', 'Global Submit Film Button Text', 'General Settings');
+
+-- Festival Management Committee Table
+CREATE TABLE IF NOT EXISTS festival_management (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    role VARCHAR(255) NOT NULL,
+    photo VARCHAR(255) DEFAULT NULL,
+    display_order INT DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+INSERT INTO festival_management (name, role, photo, display_order) VALUES
+('Sourav Chakraborty', 'Festival Chairman', '', 1),
+('Raju Biswas', 'Festival Director', '', 2),
+('Dr. Amit Chaudhuri', 'Chief Advisor', '', 3);
 
 -- Festival Highlights (IKSFF-like) Settings
 INSERT INTO site_settings (setting_key, setting_value, setting_type, setting_label, setting_section) VALUES
