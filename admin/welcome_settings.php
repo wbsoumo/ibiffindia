@@ -33,9 +33,9 @@ if ($db) {
                 ['name' => getSetting('welcome_director_name', 'Raju Biswas'), 'role' => getSetting('welcome_director_label', 'Festival Director'), 'order' => 2],
                 ['name' => getSetting('welcome_advisor_name', 'Dr. Amit Chaudhuri'), 'role' => getSetting('welcome_advisor_label', 'Chief Advisor'), 'order' => 3],
             ];
-            $ins = $db->prepare("INSERT INTO festival_management (name, role, photo, display_order) VALUES (?, ?, '', ?)");
+            $ins = $db->prepare("INSERT INTO festival_management (name, role, photo, display_order) VALUES (?, ?, ?, ?)");
             foreach ($seedMembers as $sm) {
-                $ins->execute([$sm['name'], $sm['role'], $sm['order']]);
+                $ins->execute([$sm['name'], $sm['role'], '', $sm['order']]);
             }
         }
     } catch (Exception $e) {}
@@ -72,24 +72,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
             $db->beginTransaction();
 
+        // Prepare reusable statements for site_settings
+        $stmtCheck = $db->prepare("SELECT COUNT(*) FROM site_settings WHERE setting_key = ?");
+        $stmtUpdate = $db->prepare("UPDATE site_settings SET setting_value = ? WHERE setting_key = ?");
+        $stmtInsert = $db->prepare("INSERT INTO site_settings (setting_key, setting_value, setting_type, setting_label, setting_section) VALUES (?, ?, 'text', ?, 'Welcome')");
+
         // Save general text settings
         if (isset($_POST['settings']) && is_array($_POST['settings'])) {
-            $stmtUpsert = $db->prepare("INSERT INTO site_settings (setting_key, setting_value, setting_type, setting_label, setting_section)
-                VALUES (:k, :v, 'text', :k, 'Welcome')
-                ON DUPLICATE KEY UPDATE setting_value = :v2");
-
             foreach ($_POST['settings'] as $key => $value) {
                 $val = trim($value);
-                $stmtUpsert->execute([
-                    ':k' => $key,
-                    ':v' => $val,
-                    ':v2' => $val
-                ]);
+                $stmtCheck->execute([$key]);
+                if ((int)$stmtCheck->fetchColumn() > 0) {
+                    $stmtUpdate->execute([$val, $key]);
+                } else {
+                    $stmtInsert->execute([$key, $val, $key]);
+                }
 
                 // Sync Global submit_film_link with hero_cta_url_2 so all references match
                 if ($key === 'submit_film_link') {
-                    $stmtHero = $db->prepare("UPDATE site_settings SET setting_value = :val WHERE setting_key = 'hero_cta_url_2'");
-                    $stmtHero->execute([':val' => $val]);
+                    $stmtCheck->execute(['hero_cta_url_2']);
+                    if ((int)$stmtCheck->fetchColumn() > 0) {
+                        $stmtUpdate->execute([$val, 'hero_cta_url_2']);
+                    } else {
+                        $stmtInsert->execute(['hero_cta_url_2', $val, 'Hero CTA URL 2']);
+                    }
                 }
             }
         }
@@ -105,16 +111,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $bulletsJson = json_encode($cleanBullets, JSON_UNESCAPED_UNICODE);
             
-            $stmtWhy = $db->prepare("INSERT INTO site_settings (setting_key, setting_value, setting_type, setting_label, setting_section)
-                VALUES ('welcome_why_bullets', :v, 'textarea', 'Why Submit Bullets JSON', 'Welcome')
-                ON DUPLICATE KEY UPDATE setting_value = :v2");
-            $stmtWhy->execute([':v' => $bulletsJson, ':v2' => $bulletsJson]);
+            $stmtCheck->execute(['welcome_why_bullets']);
+            if ((int)$stmtCheck->fetchColumn() > 0) {
+                $stmtUpdate->execute([$bulletsJson, 'welcome_why_bullets']);
+            } else {
+                $stmtInsertWhy = $db->prepare("INSERT INTO site_settings (setting_key, setting_value, setting_type, setting_label, setting_section) VALUES ('welcome_why_bullets', ?, 'textarea', 'Why Submit Bullets JSON', 'Welcome')");
+                $stmtInsertWhy->execute([$bulletsJson]);
+            }
 
             // Sync legacy keys for backward compatibility
             for ($i = 1; $i <= 4; $i++) {
                 $legVal = $cleanBullets[$i - 1] ?? '';
-                $stmtLeg = $db->prepare("UPDATE site_settings SET setting_value = :v WHERE setting_key = :k");
-                $stmtLeg->execute([':v' => $legVal, ':k' => "welcome_bullet_$i"]);
+                $legacyKey = "welcome_bullet_$i";
+                $stmtCheck->execute([$legacyKey]);
+                if ((int)$stmtCheck->fetchColumn() > 0) {
+                    $stmtUpdate->execute([$legVal, $legacyKey]);
+                } else {
+                    $stmtInsert->execute([$legacyKey, $legVal, "Bullet Point $i"]);
+                }
             }
         }
 
@@ -124,8 +138,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!file_exists($uploadDir)) {
                 mkdir($uploadDir, 0777, true);
             }
-
-            $stmtImg = $db->prepare("UPDATE site_settings SET setting_value = :val WHERE setting_key = :key");
 
             foreach ($_FILES['images']['tmp_name'] as $key => $tmpName) {
                 if (!empty($tmpName) && $_FILES['images']['error'][$key] === UPLOAD_ERR_OK) {
@@ -139,10 +151,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                         if (move_uploaded_file($tmpName, $targetPath)) {
                             $dbPath = 'assets/uploads/settings/' . $newFileName;
-                            $stmtImg->execute([
-                                ':val' => $dbPath,
-                                ':key' => $key
-                            ]);
+                            $stmtCheck->execute([$key]);
+                            if ((int)$stmtCheck->fetchColumn() > 0) {
+                                $stmtUpdate->execute([$dbPath, $key]);
+                            } else {
+                                $stmtInsert->execute([$key, $dbPath, $key]);
+                            }
                         }
                     }
                 }
@@ -156,8 +170,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if (isset($_POST['existing_members']) && is_array($_POST['existing_members'])) {
-            $stmtUpMem = $db->prepare("UPDATE festival_management SET name = :name, role = :role, display_order = :order WHERE id = :id");
-            $stmtUpPhoto = $db->prepare("UPDATE festival_management SET photo = :photo WHERE id = :id");
+            $stmtUpMem = $db->prepare("UPDATE festival_management SET name = ?, role = ?, display_order = ? WHERE id = ?");
+            $stmtUpPhoto = $db->prepare("UPDATE festival_management SET photo = ? WHERE id = ?");
 
             foreach ($_POST['existing_members'] as $mId => $mData) {
                 $mId = (int)$mId;
@@ -166,12 +180,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $mOrder = (int)($mData['display_order'] ?? 0);
 
                 if (!empty($mName)) {
-                    $stmtUpMem->execute([
-                        ':name' => $mName,
-                        ':role' => $mRole,
-                        ':order' => $mOrder,
-                        ':id' => $mId
-                    ]);
+                    $stmtUpMem->execute([$mName, $mRole, $mOrder, $mId]);
 
                     // Check photo upload
                     if (isset($_FILES['existing_member_photo']['tmp_name'][$mId]) && !empty($_FILES['existing_member_photo']['tmp_name'][$mId])) {
@@ -183,10 +192,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 $newPhotoName = 'member_' . $mId . '_' . time() . '.' . $ext;
                                 $target = $uploadMemberDir . $newPhotoName;
                                 if (move_uploaded_file($tmp, $target)) {
-                                    $stmtUpPhoto->execute([
-                                        ':photo' => 'assets/uploads/management/' . $newPhotoName,
-                                        ':id' => $mId
-                                    ]);
+                                    $stmtUpPhoto->execute(['assets/uploads/management/' . $newPhotoName, $mId]);
                                 }
                             }
                         }
@@ -197,7 +203,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         // Insert New Management Members
         if (isset($_POST['new_members']) && is_array($_POST['new_members'])) {
-            $stmtInsMem = $db->prepare("INSERT INTO festival_management (name, role, photo, display_order) VALUES (:name, :role, :photo, :order)");
+            $stmtInsMem = $db->prepare("INSERT INTO festival_management (name, role, photo, display_order) VALUES (?, ?, ?, ?)");
 
             foreach ($_POST['new_members'] as $idx => $mData) {
                 $mName = trim($mData['name'] ?? '');
@@ -221,12 +227,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         }
                     }
 
-                    $stmtInsMem->execute([
-                        ':name' => $mName,
-                        ':role' => $mRole,
-                        ':photo' => $photoPath,
-                        ':order' => $mOrder
-                    ]);
+                    $stmtInsMem->execute([$mName, $mRole, $photoPath, $mOrder]);
                 }
             }
         }

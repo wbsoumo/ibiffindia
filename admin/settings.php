@@ -15,14 +15,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         // 1. Update text/textarea settings
         if (isset($_POST['settings']) && is_array($_POST['settings'])) {
-            $stmt = $db->prepare("UPDATE site_settings SET setting_value = :val WHERE setting_key = :key");
+            $stmtCheck = $db->prepare("SELECT COUNT(*) FROM site_settings WHERE setting_key = ?");
+            $stmtUpdate = $db->prepare("UPDATE site_settings SET setting_value = ? WHERE setting_key = ?");
+            $stmtInsert = $db->prepare("INSERT INTO site_settings (setting_key, setting_value, setting_type, setting_label, setting_section) VALUES (?, ?, 'text', ?, 'General Settings')");
+
             foreach ($_POST['settings'] as $key => $value) {
-                $stmt->execute([
-                    ':val' => trim($value),
-                    ':key' => $key
-                ]);
+                $val = trim($value);
+                $stmtCheck->execute([$key]);
+                if ((int)$stmtCheck->fetchColumn() > 0) {
+                    $stmtUpdate->execute([$val, $key]);
+                } else {
+                    $stmtInsert->execute([$key, $val, $key]);
+                }
+
                 if ($key === 'submit_film_link') {
-                    $db->prepare("UPDATE site_settings SET setting_value = :val WHERE setting_key = 'hero_cta_url_2'")->execute([':val' => trim($value)]);
+                    $stmtCheck->execute(['hero_cta_url_2']);
+                    if ((int)$stmtCheck->fetchColumn() > 0) {
+                        $stmtUpdate->execute([$val, 'hero_cta_url_2']);
+                    } else {
+                        $stmtInsert->execute(['hero_cta_url_2', $val, 'Hero CTA URL 2']);
+                    }
                 }
             }
         }
@@ -34,7 +46,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 mkdir($uploadDir, 0777, true);
             }
 
-            $stmtImg = $db->prepare("UPDATE site_settings SET setting_value = :val WHERE setting_key = :key");
+            $stmtCheck = $db->prepare("SELECT COUNT(*) FROM site_settings WHERE setting_key = ?");
+            $stmtUpdate = $db->prepare("UPDATE site_settings SET setting_value = ? WHERE setting_key = ?");
+            $stmtInsert = $db->prepare("INSERT INTO site_settings (setting_key, setting_value, setting_type, setting_label, setting_section) VALUES (?, ?, 'image', ?, 'General Settings')");
 
             foreach ($_FILES['images']['tmp_name'] as $key => $tmpName) {
                 if (!empty($tmpName) && $_FILES['images']['error'][$key] === UPLOAD_ERR_OK) {
@@ -49,10 +63,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         if (move_uploaded_file($tmpName, $targetPath)) {
                             // Store relative path in DB
                             $dbPath = 'assets/uploads/settings/' . $newFileName;
-                            $stmtImg->execute([
-                                ':val' => $dbPath,
-                                ':key' => $key
-                            ]);
+                            $stmtCheck->execute([$key]);
+                            if ((int)$stmtCheck->fetchColumn() > 0) {
+                                $stmtUpdate->execute([$dbPath, $key]);
+                            } else {
+                                $stmtInsert->execute([$key, $dbPath, $key]);
+                            }
                         }
                     } else {
                         throw new Exception("Invalid file type for image setting: " . htmlspecialchars($key));
