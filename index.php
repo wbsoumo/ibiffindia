@@ -246,7 +246,7 @@ if (empty($whyBullets)) {
     <div class="container">
         <div class="text-center mb-5" data-aos="fade-up">
             <h2 class="section-heading text-white text-uppercase font-cinzel" style="font-size: 2.3rem; letter-spacing: 1.5px; text-shadow: 0 0 20px rgba(255,255,255,0.1);">
-                FESTIVAL OVERVIEW & KEY HIGHLIGHTS
+                <?php echo htmlspecialchars(getSetting('highlights_section_title', 'FESTIVAL OVERVIEW & KEY HIGHLIGHTS')); ?>
             </h2>
             <div class="separator-line centered mt-3"></div>
         </div>
@@ -368,30 +368,30 @@ if (empty($whyBullets)) {
             <div class="col-lg-10" data-aos="zoom-in">
                 <div class="initiative-box">
                     <div class="text-center mb-4">
-                        <span class="initiative-tag text-uppercase">A Special Initiative By</span>
-                        <h2 class="initiative-title text-uppercase mt-2 font-cinzel">Indo-Bangla International Film Festival</h2>
+                        <span class="initiative-tag text-uppercase"><?php echo htmlspecialchars(getSetting('initiative_tag', 'A Special Initiative By')); ?></span>
+                        <h2 class="initiative-title text-uppercase mt-2 font-cinzel"><?php echo htmlspecialchars(getSetting('initiative_org', 'Indo-Bangla International Film Festival')); ?></h2>
                         <div class="separator-line centered" style="background-color: #316142;"></div>
                     </div>
                     
                     <div class="text-center my-4 py-3">
-                        <h4 class="initiative-topic text-uppercase mb-2">WORLD ENVIRONMENT DAY 2026</h4>
-                        <h1 class="display-5 fw-bold text-dark font-cinzel">Whispers Of Tomorrow</h1>
-                        <p class="lead text-muted mt-3">A dedicated screening program highlighting Nature, Climate Change & Our Global Future.</p>
+                        <h4 class="initiative-topic text-uppercase mb-2"><?php echo htmlspecialchars(getSetting('initiative_topic', 'WORLD ENVIRONMENT DAY 2026')); ?></h4>
+                        <h1 class="display-5 fw-bold text-dark font-cinzel"><?php echo htmlspecialchars(getSetting('initiative_title', 'Whispers Of Tomorrow')); ?></h1>
+                        <p class="lead text-muted mt-3"><?php echo htmlspecialchars(getSetting('initiative_desc', 'A dedicated screening program highlighting Nature, Climate Change & Our Global Future.')); ?></p>
                     </div>
                     
                     <div class="initiative-details text-center">
                         <div class="row g-3">
                             <div class="col-md-4 border-end border-opacity-10 border-success">
-                                <p class="mb-0 text-muted small uppercase fw-bold font-barlow">TIME</p>
-                                <h5 class="fw-bold mb-0">5:00 PM onwards</h5>
+                                <p class="mb-0 text-muted small uppercase fw-bold font-barlow"><?php echo htmlspecialchars(getSetting('initiative_time_lbl', 'TIME')); ?></p>
+                                <h5 class="fw-bold mb-0"><?php echo htmlspecialchars(getSetting('initiative_time_val', '5:00 PM onwards')); ?></h5>
                             </div>
                             <div class="col-md-4 border-end border-opacity-10 border-success">
-                                <p class="mb-0 text-muted small uppercase fw-bold font-barlow">DATE</p>
-                                <h5 class="fw-bold mb-0">4TH JUNE, 2026</h5>
+                                <p class="mb-0 text-muted small uppercase fw-bold font-barlow"><?php echo htmlspecialchars(getSetting('initiative_date_lbl', 'DATE')); ?></p>
+                                <h5 class="fw-bold mb-0"><?php echo htmlspecialchars(getSetting('initiative_date_val', '4TH JUNE, 2026')); ?></h5>
                             </div>
                             <div class="col-md-4">
-                                <p class="mb-0 text-muted small uppercase fw-bold font-barlow">VENUE</p>
-                                <h5 class="fw-bold mb-0">PRESS CLUB, KOLKATA</h5>
+                                <p class="mb-0 text-muted small uppercase fw-bold font-barlow"><?php echo htmlspecialchars(getSetting('initiative_venue_lbl', 'VENUE')); ?></p>
+                                <h5 class="fw-bold mb-0"><?php echo htmlspecialchars(getSetting('initiative_venue_val', 'PRESS CLUB, KOLKATA')); ?></h5>
                             </div>
                         </div>
                     </div>
@@ -409,8 +409,8 @@ if (empty($whyBullets)) {
                 <div class="position-relative d-inline-block w-100">
                     <img src="<?php echo htmlspecialchars(getSetting('mission_image', 'https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?q=80&w=800')); ?>" alt="IBIFF Mission" class="img-fluid rounded shadow-lg w-100" style="object-fit: cover; min-height: 350px; max-height: 500px;">
                     <div class="position-absolute bottom-0 end-0 bg-white p-3 shadow-sm rounded-start mb-4 d-none d-md-block" style="transform: translateX(10%);">
-                        <h4 class="font-cinzel text-navy mb-0">10+ Years</h4>
-                        <p class="small text-muted mb-0">Of Cinematic Excellence</p>
+                        <h4 class="font-cinzel text-navy mb-0"><?php echo htmlspecialchars(getSetting('mission_badge_val', '10+ Years')); ?></h4>
+                        <p class="small text-muted mb-0"><?php echo htmlspecialchars(getSetting('mission_badge_lbl', 'Of Cinematic Excellence')); ?></p>
                     </div>
                 </div>
             </div>
@@ -440,25 +440,25 @@ if (empty($whyBullets)) {
                     <div class="col-sm-6">
                         <div class="feature-item d-flex align-items-center gap-3 p-3 border rounded shadow-sm bg-white transition-hover">
                             <i class="fas fa-trophy text-red fs-4"></i>
-                            <span class="fw-bold text-navy text-uppercase small">Global Reach</span>
+                            <span class="fw-bold text-navy text-uppercase small"><?php echo htmlspecialchars(getSetting('mission_pill_1', 'Global Reach')); ?></span>
                         </div>
                     </div>
                     <div class="col-sm-6">
                         <div class="feature-item d-flex align-items-center gap-3 p-3 border rounded shadow-sm bg-white transition-hover">
                             <i class="fas fa-link text-red fs-4"></i>
-                            <span class="fw-bold text-navy text-uppercase small">Creative Synergy</span>
+                            <span class="fw-bold text-navy text-uppercase small"><?php echo htmlspecialchars(getSetting('mission_pill_2', 'Creative Synergy')); ?></span>
                         </div>
                     </div>
                     <div class="col-sm-6">
                         <div class="feature-item d-flex align-items-center gap-3 p-3 border rounded shadow-sm bg-white transition-hover">
                             <i class="fas fa-users text-red fs-4"></i>
-                            <span class="fw-bold text-navy text-uppercase small">Diverse Voices</span>
+                            <span class="fw-bold text-navy text-uppercase small"><?php echo htmlspecialchars(getSetting('mission_pill_3', 'Diverse Voices')); ?></span>
                         </div>
                     </div>
                     <div class="col-sm-6">
                         <div class="feature-item d-flex align-items-center gap-3 p-3 border rounded shadow-sm bg-white transition-hover">
                             <i class="fas fa-film text-red fs-4"></i>
-                            <span class="fw-bold text-navy text-uppercase small">Industry Network</span>
+                            <span class="fw-bold text-navy text-uppercase small"><?php echo htmlspecialchars(getSetting('mission_pill_4', 'Industry Network')); ?></span>
                         </div>
                     </div>
                 </div>

@@ -110,82 +110,133 @@ if ($db) {
         $allSettings = [];
     }
     
-    // Auto-seed if empty
-    if (empty($allSettings)) {
-        $defaultSettings = [
-            ['site_logo', 'assets/images/logo.png', 'image', 'Site Logo (Navbar)', 'General Settings'],
-            ['site_favicon', 'assets/images/favicon.ico', 'image', 'Site Favicon', 'General Settings'],
-            ['meta_title', 'IBIFF INDIA | Indo-Bangla International Film Festival', 'text', 'Meta Title', 'General Settings'],
-            ['meta_description', 'Celebrating Cross-Border Cinema and connecting cultures through storytelling.', 'textarea', 'Meta Description', 'General Settings'],
-            
-            ['welcome_tag', 'Welcome to', 'text', 'Welcome Section Tagline', 'Welcome'],
-            ['welcome_title', 'THE INTERNATIONAL INDO-BANGLA FILM FESTIVAL IBIFF INDIA', 'textarea', 'Welcome Section Main Title', 'Welcome'],
-            ['welcome_bullet_1', 'An internationally acclaimed platform celebrating independent cinema', 'text', 'Bullet Point 1', 'Welcome'],
-            ['welcome_bullet_2', 'A vibrant hybrid ecosystem connecting filmmakers, cinephiles, and creators', 'text', 'Bullet Point 2', 'Welcome'],
-            ['welcome_bullet_3', 'Diverse genres, formats, and storytelling styles encouraged', 'text', 'Bullet Point 3', 'Welcome'],
-            ['welcome_bullet_4', 'A festival rooted in creativity, collaboration, and cultural exchange', 'text', 'Bullet Point 4', 'Welcome'],
-            ['welcome_subheading', '8th International Indo-Bangla Film Festival (IBIFF) 2026!', 'text', 'Edition Subheading', 'Welcome'],
-            ['welcome_text', 'The International Indo-Bangla Film Festival (IBIFF) 2024 concluded successfully, marking yet another milestone in our journey of celebrating cinema from across the globe. We now look forward to the next edition — IBIFF 2026.', 'textarea', 'Welcome Description Text', 'Welcome'],
-            ['welcome_poster_title', 'IBIFF 2026 EDITION', 'text', 'Poster Card Title', 'Welcome'],
-            ['welcome_poster_image', 'assets/images/poster1.jpg', 'image', 'Welcome Poster Image', 'Welcome'],
-            ['welcome_stat_1_val', '50+', 'text', 'Stat 1 Value (e.g. 50+)', 'Welcome'],
-            ['welcome_stat_1_lbl', 'Categories', 'text', 'Stat 1 Label', 'Welcome'],
-            ['welcome_stat_2_val', '200+', 'text', 'Stat 2 Value (e.g. 200+)', 'Welcome'],
-            ['welcome_stat_2_lbl', 'Selections', 'text', 'Stat 2 Label', 'Welcome'],
-            ['welcome_title_large', 'CELEBRATING CROSS-BORDER CINEMA', 'text', 'Welcome Section Large Heading', 'Welcome'],
-            ['welcome_committee_title', 'FESTIVAL MANAGEMENT', 'text', 'Committee Box Title', 'Welcome'],
-            ['welcome_chairman_label', 'Festival Chairman', 'text', 'Chairman Role Label', 'Welcome'],
-            ['welcome_chairman_name', 'Sourav Chakraborty', 'text', 'Chairman Name', 'Welcome'],
-            ['welcome_director_label', 'Festival Director', 'text', 'Director Role Label', 'Welcome'],
-            ['welcome_director_name', 'Raju Biswas', 'text', 'Director Name', 'Welcome'],
-            ['welcome_advisor_label', 'Chief Advisor', 'text', 'Advisor Role Label', 'Welcome'],
-            ['welcome_advisor_name', 'Dr. Amit Chaudhuri', 'text', 'Advisor Name', 'Welcome'],
-            
-            ['about_tagline', 'Bridging the cinematic gap between India and Bangladesh.', 'text', 'About Us Tagline', 'Page - About'],
-            ['about_history_title', 'THE HEART OF IBIFF INDIA', 'text', 'History Title', 'Page - About'],
-            ['about_history_text', 'Founded with a passion for storytelling...', 'textarea', 'History Text', 'Page - About'],
-            ['submit_film_link', 'https://filmfreeway.com', 'text', 'Submit Film Button Link', 'Page - Homepage'],
-            
-            ['mission_tag', 'Our Vision', 'text', 'Vision Tag', 'Page - Homepage'],
-            ['mission_title', 'BRIDGING CULTURES THROUGH CINEMA', 'text', 'Vision Title', 'Page - Homepage'],
-            ['mission_subtitle', 'Uniting filmmakers, storytellers, and diverse audiences from across the globe under one roof.', 'textarea', 'Vision Subtitle', 'Page - Homepage'],
-            ['mission_text', 'The International Indo-Bangla Film Festival (IBIFF) is a premier platform dedicated to showcasing the finest independent cinema.', 'textarea', 'Vision Text', 'Page - Homepage'],
-            ['mission_image', 'https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?q=80&w=800', 'image', 'Vision Image', 'Page - Homepage'],
-            
-            ['why_tag', 'Why Join Us?', 'text', 'Why Tag', 'Page - Homepage'],
-            ['why_title', 'A PLATFORM FOR VISIONARIES', 'text', 'Why Title', 'Page - Homepage'],
-            ['why_subtitle', 'Elevate your filmmaking career by participating in a festival that truly values artistic merit, storytelling innovation, and impactful narratives.', 'textarea', 'Why Subtitle', 'Page - Homepage'],
-            ['why_item_1_title', 'International Exposure', 'text', 'Why Item 1 Title', 'Page - Homepage'],
-            ['why_item_1_desc', 'Your film will be showcased to a diverse audience and top industry executives.', 'text', 'Why Item 1 Desc', 'Page - Homepage'],
-            ['why_item_2_title', 'Valuable Networking', 'text', 'Why Item 2 Title', 'Page - Homepage'],
-            ['why_item_2_desc', 'Connect with established directors, producers, and potential distributors.', 'text', 'Why Item 2 Desc', 'Page - Homepage'],
-            ['why_item_3_title', 'Prestigious Awards', 'text', 'Why Item 3 Title', 'Page - Homepage'],
-            ['why_item_3_desc', 'Compete for globally recognized accolades and cash prizes.', 'text', 'Why Item 3 Desc', 'Page - Homepage'],
-            ['why_item_4_title', 'Masterclasses', 'text', 'Why Item 4 Title', 'Page - Homepage'],
-            ['why_item_4_desc', 'Learn from the best in the business through exclusive interactive sessions.', 'text', 'Why Item 4 Desc', 'Page - Homepage'],
-            
-            ['moments_title', 'MOMENTS & MEMORIES', 'text', 'Memories Title', 'Page - Homepage'],
-            ['moments_img_1', 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?q=80&w=600', 'image', 'Memory Photo 1', 'Page - Homepage'],
-            ['moments_img_2', 'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?q=80&w=600', 'image', 'Memory Photo 2', 'Page - Homepage'],
-            ['moments_img_3', 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=600', 'image', 'Memory Photo 3', 'Page - Homepage'],
-            ['moments_img_4', 'https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?q=80&w=600', 'image', 'Memory Photo 4', 'Page - Homepage'],
-        ];
-        $insertStmt = $db->prepare("INSERT IGNORE INTO site_settings (setting_key, setting_value, setting_type, setting_label, setting_section) VALUES (?, ?, ?, ?, ?)");
-        foreach ($defaultSettings as $ds) {
-            $insertStmt->execute($ds);
+    // Canonical Default Settings across all homepage & CMS sections
+    $allDefaultSettings = [
+        // General Settings
+        ['site_logo', 'assets/images/logo.png', 'image', 'Site Logo (Navbar)', 'General Settings'],
+        ['site_favicon', 'assets/images/favicon.ico', 'image', 'Site Favicon', 'General Settings'],
+        ['meta_title', 'IBIFF INDIA | Indo-Bangla International Film Festival', 'text', 'Meta Title', 'General Settings'],
+        ['meta_description', 'Celebrating Cross-Border Cinema and connecting cultures through storytelling.', 'textarea', 'Meta Description', 'General Settings'],
+        ['submit_film_link', 'https://filmfreeway.com', 'text', 'Global Submit Film URL', 'General Settings'],
+        ['submit_film_text', 'SUBMIT YOUR FILM', 'text', 'Global Submit Film Button Text', 'General Settings'],
+
+        // Highlights Overview
+        ['highlights_section_title', 'FESTIVAL OVERVIEW & KEY HIGHLIGHTS', 'text', 'Section Heading', 'Highlights Overview'],
+        ['highlights_dates_title', 'Festival Dates', 'text', 'Dates Card Title', 'Highlights Overview'],
+        ['highlights_dates_subtitle', 'This hybrid festival will be held from:', 'textarea', 'Dates Card Subtitle', 'Highlights Overview'],
+        ['highlights_dates_range', '18th to 24th January, 2026', 'text', 'Dates Range Display', 'Highlights Overview'],
+        ['highlights_venue_title', 'Physical Venues', 'text', 'Venues Card Title', 'Highlights Overview'],
+        ['highlights_venue_1', 'Press Club, Kolkata', 'text', 'Venue 1 (Name & City)', 'Highlights Overview'],
+        ['highlights_venue_2', 'Rabindra Tirtha, Newtown', 'text', 'Venue 2 (Name & City)', 'Highlights Overview'],
+        ['highlights_online_title', 'Online Festival', 'text', 'Online Festival Card Title', 'Highlights Overview'],
+        ['highlights_online_subtitle', 'Streaming on', 'text', 'Online Festival Subtitle', 'Highlights Overview'],
+        ['highlights_online_logo', '', 'image', 'Online Stream Partner Logo', 'Highlights Overview'],
+        ['highlights_online_url', 'https://ibiffindia.com', 'text', 'Online Stream Target URL', 'Highlights Overview'],
+        ['highlights_categories_title', 'Festival Categories', 'text', 'Categories Card Title', 'Highlights Overview'],
+        ['highlights_categories_list', 'Short Film, Documentary, Music Video', 'textarea', 'Categories List (comma separated)', 'Highlights Overview'],
+
+        // Special Initiative
+        ['initiative_tag', 'A Special Initiative By', 'text', 'Initiative Tagline (Top)', 'Special Initiative'],
+        ['initiative_org', 'Indo-Bangla International Film Festival', 'text', 'Initiative Organization Name', 'Special Initiative'],
+        ['initiative_topic', 'WORLD ENVIRONMENT DAY 2026', 'text', 'Initiative Topic / Occasion', 'Special Initiative'],
+        ['initiative_title', 'Whispers Of Tomorrow', 'text', 'Initiative Program Title', 'Special Initiative'],
+        ['initiative_desc', 'A dedicated screening program highlighting Nature, Climate Change & Our Global Future.', 'textarea', 'Program Description', 'Special Initiative'],
+        ['initiative_time_lbl', 'TIME', 'text', 'Time Label', 'Special Initiative'],
+        ['initiative_time_val', '5:00 PM onwards', 'text', 'Time Value', 'Special Initiative'],
+        ['initiative_date_lbl', 'DATE', 'text', 'Date Label', 'Special Initiative'],
+        ['initiative_date_val', '4TH JUNE, 2026', 'text', 'Date Value', 'Special Initiative'],
+        ['initiative_venue_lbl', 'VENUE', 'text', 'Venue Label', 'Special Initiative'],
+        ['initiative_venue_val', 'PRESS CLUB, KOLKATA', 'text', 'Venue Value', 'Special Initiative'],
+
+        // Vision & Mission
+        ['mission_badge_val', '10+ Years', 'text', 'Years Badge (e.g. 10+ Years)', 'Vision & Mission'],
+        ['mission_badge_lbl', 'Of Cinematic Excellence', 'text', 'Years Badge Subtitle', 'Vision & Mission'],
+        ['mission_tag', 'Our Vision', 'text', 'Vision Section Tagline', 'Vision & Mission'],
+        ['mission_title', 'BRIDGING CULTURES THROUGH CINEMA', 'text', 'Vision Section Title', 'Vision & Mission'],
+        ['mission_subtitle', 'Uniting filmmakers, storytellers, and diverse audiences from across the globe under one roof.', 'textarea', 'Vision Subtitle', 'Vision & Mission'],
+        ['mission_text', 'The International Indo-Bangla Film Festival (IBIFF) is a premier platform dedicated to showcasing the finest independent cinema.', 'textarea', 'Vision Main Description', 'Vision & Mission'],
+        ['mission_image', 'https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?q=80&w=800', 'image', 'Vision Side Image', 'Vision & Mission'],
+        ['mission_pill_1', 'Global Reach', 'text', 'Feature Pill 1', 'Vision & Mission'],
+        ['mission_pill_2', 'Creative Synergy', 'text', 'Feature Pill 2', 'Vision & Mission'],
+        ['mission_pill_3', 'Diverse Voices', 'text', 'Feature Pill 3', 'Vision & Mission'],
+        ['mission_pill_4', 'Industry Network', 'text', 'Feature Pill 4', 'Vision & Mission'],
+
+        // Why Join Us
+        ['why_tag', 'Why Join Us?', 'text', 'Why Join Tagline', 'Why Join Us'],
+        ['why_title', 'A PLATFORM FOR VISIONARIES', 'text', 'Why Join Title', 'Why Join Us'],
+        ['why_subtitle', 'Elevate your filmmaking career by participating in a festival that truly values artistic merit, storytelling innovation, and impactful narratives. Our platform is designed to give your voice the spotlight it deserves.', 'textarea', 'Why Join Subtitle', 'Why Join Us'],
+        ['why_item_1_title', 'International Exposure', 'text', 'Card 1 Title', 'Why Join Us'],
+        ['why_item_1_desc', 'Your film will be showcased to a diverse audience and top industry executives.', 'textarea', 'Card 1 Description', 'Why Join Us'],
+        ['why_item_2_title', 'Valuable Networking', 'text', 'Card 2 Title', 'Why Join Us'],
+        ['why_item_2_desc', 'Connect with established directors, producers, and potential distributors.', 'textarea', 'Card 2 Description', 'Why Join Us'],
+        ['why_item_3_title', 'Prestigious Awards', 'text', 'Card 3 Title', 'Why Join Us'],
+        ['why_item_3_desc', 'Compete for globally recognized accolades and cash prizes.', 'textarea', 'Card 3 Description', 'Why Join Us'],
+        ['why_item_4_title', 'Masterclasses', 'text', 'Card 4 Title', 'Why Join Us'],
+        ['why_item_4_desc', 'Learn from the best in the business through exclusive interactive sessions.', 'textarea', 'Card 4 Description', 'Why Join Us'],
+
+        // Moments & Memories
+        ['moments_title', 'MOMENTS & MEMORIES', 'text', 'Memories Section Title', 'Moments & Memories'],
+        ['moments_img_1', 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?q=80&w=600', 'image', 'Memory Photo 1', 'Moments & Memories'],
+        ['moments_img_2', 'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?q=80&w=600', 'image', 'Memory Photo 2', 'Moments & Memories'],
+        ['moments_img_3', 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?q=80&w=600', 'image', 'Memory Photo 3', 'Moments & Memories'],
+        ['moments_img_4', 'https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?q=80&w=600', 'image', 'Memory Photo 4', 'Moments & Memories'],
+
+        // Page - About
+        ['about_tagline', 'Bridging the cinematic gap between India and Bangladesh.', 'text', 'About Us Tagline', 'Page - About'],
+        ['about_history_title', 'THE HEART OF IBIFF INDIA', 'text', 'History Title', 'Page - About'],
+        ['about_history_text', 'Founded with a passion for storytelling...', 'textarea', 'History Text', 'Page - About'],
+    ];
+
+    // Synchronize missing default keys or re-categorize legacy section names
+    $stmtCheckKey = $db->prepare("SELECT COUNT(*) FROM site_settings WHERE setting_key = ?");
+    $stmtInsertKey = $db->prepare("INSERT INTO site_settings (setting_key, setting_value, setting_type, setting_label, setting_section) VALUES (?, ?, ?, ?, ?)");
+    $stmtUpdateSection = $db->prepare("UPDATE site_settings SET setting_section = ?, setting_label = ?, setting_type = ? WHERE setting_key = ? AND setting_section IN ('General', 'Page - Homepage', 'Mission', 'Why Join', 'Highlights', '')");
+
+    foreach ($allDefaultSettings as $ds) {
+        $stmtCheckKey->execute([$ds[0]]);
+        if ((int)$stmtCheckKey->fetchColumn() === 0) {
+            $stmtInsertKey->execute([$ds[0], $ds[1], $ds[2], $ds[3], $ds[4]]);
+        } else {
+            $stmtUpdateSection->execute([$ds[4], $ds[3], $ds[2], $ds[0]]);
         }
-        // Refresh settings after seeding
-        $stmt = $db->query("SELECT * FROM site_settings ORDER BY setting_section, id");
-        $allSettings = $stmt->fetchAll();
-        $successMessage = "Database seeded automatically! You can now manage settings.";
     }
-    
-    // Group settings by section
+
+    // Refresh settings after sync
+    $stmt = $db->query("SELECT * FROM site_settings ORDER BY id ASC");
+    $allSettings = $stmt->fetchAll();
+
+    // Group settings with clean tab ordering
+    $tabOrder = [
+        'General Settings',
+        'Highlights Overview',
+        'Special Initiative',
+        'Vision & Mission',
+        'Why Join Us',
+        'Moments & Memories',
+        'Page - About'
+    ];
+
+    $tempSettings = [];
     foreach ($allSettings as $setting) {
         if ($setting['setting_section'] === 'Welcome') {
             continue;
         }
-        $settings[$setting['setting_section']][] = $setting;
+        $sec = $setting['setting_section'];
+        if (!isset($tempSettings[$sec])) {
+            $tempSettings[$sec] = [];
+        }
+        $tempSettings[$sec][] = $setting;
+    }
+
+    $settings = [];
+    foreach ($tabOrder as $secName) {
+        if (isset($tempSettings[$secName])) {
+            $settings[$secName] = $tempSettings[$secName];
+            unset($tempSettings[$secName]);
+        }
+    }
+    foreach ($tempSettings as $secName => $items) {
+        $settings[$secName] = $items;
     }
 }
 ?>
@@ -232,12 +283,22 @@ if ($db) {
                     <?php 
                     $sections = array_keys($settings);
                     $activeClass = 'active';
+                    $tabIcons = [
+                        'General Settings' => 'fa-sliders-h',
+                        'Highlights Overview' => 'fa-star',
+                        'Special Initiative' => 'fa-leaf',
+                        'Vision & Mission' => 'fa-bullseye',
+                        'Why Join Us' => 'fa-trophy',
+                        'Moments & Memories' => 'fa-images',
+                        'Page - About' => 'fa-info-circle'
+                    ];
                     foreach ($sections as $sec):
                         $tabId = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $sec));
+                        $icon = $tabIcons[$sec] ?? 'fa-cog';
                     ?>
                         <li class="nav-item">
                             <a class="nav-link <?php echo $activeClass; ?>" id="tab-<?php echo $tabId; ?>" data-toggle="pill" href="#content-<?php echo $tabId; ?>" role="tab" aria-controls="content-<?php echo $tabId; ?>" aria-selected="<?php echo $activeClass ? 'true' : 'false'; ?>">
-                                <?php echo htmlspecialchars($sec); ?>
+                                <i class="fas <?php echo $icon; ?> mr-1"></i> <?php echo htmlspecialchars($sec); ?>
                             </a>
                         </li>
                     <?php 
@@ -265,19 +326,28 @@ if ($db) {
                                             
                                             <?php if ($setting['setting_type'] === 'image'): ?>
                                                 <div class="d-flex align-items-center">
-                                                    <div class="border rounded bg-light p-2 mr-3 d-flex align-items-center justify-content-center" style="width: 120px; height: 120px; overflow: hidden;">
+                                                    <div class="border rounded bg-light p-2 mr-3 d-flex align-items-center justify-content-center" style="width: 120px; height: 120px; overflow: hidden; flex-shrink: 0;">
                                                         <?php if (!empty($setting['setting_value'])): ?>
-                                                            <img src="../<?php echo htmlspecialchars($setting['setting_value']); ?>" class="img-fluid rounded" style="max-height: 100%; object-fit: contain;" alt="Preview">
+                                                            <?php 
+                                                            $imgSrc = (strpos($setting['setting_value'], 'http') === 0) ? $setting['setting_value'] : '../' . $setting['setting_value'];
+                                                            ?>
+                                                            <img src="<?php echo htmlspecialchars($imgSrc); ?>" class="img-fluid rounded" style="max-height: 100%; object-fit: contain;" alt="Preview">
                                                         <?php else: ?>
                                                             <span class="text-muted small">No Image</span>
                                                         <?php endif; ?>
                                                     </div>
                                                     <div class="flex-grow-1">
-                                                        <div class="custom-file">
+                                                        <div class="custom-file mb-2">
                                                             <input type="file" name="images[<?php echo htmlspecialchars($setting['setting_key']); ?>]" class="custom-file-input" id="file_<?php echo htmlspecialchars($setting['setting_key']); ?>" accept="image/*">
-                                                            <label class="custom-file-label" for="file_<?php echo htmlspecialchars($setting['setting_key']); ?>">Choose file</label>
+                                                            <label class="custom-file-label" for="file_<?php echo htmlspecialchars($setting['setting_key']); ?>">Choose file to upload</label>
                                                         </div>
-                                                        <small class="text-muted d-block mt-1">Allowed formats: JPG, PNG, WEBP, GIF</small>
+                                                        <div class="input-group input-group-sm">
+                                                            <div class="input-group-prepend">
+                                                                <span class="input-group-text"><i class="fas fa-link mr-1"></i> Or Image URL / Path</span>
+                                                            </div>
+                                                            <input type="text" name="settings[<?php echo htmlspecialchars($setting['setting_key']); ?>]" class="form-control" value="<?php echo htmlspecialchars($setting['setting_value']); ?>" placeholder="Enter URL or upload file above">
+                                                        </div>
+                                                        <small class="text-muted d-block mt-1">Upload a file or paste an image URL directly.</small>
                                                     </div>
                                                 </div>
                                             <?php elseif ($setting['setting_type'] === 'textarea'): ?>

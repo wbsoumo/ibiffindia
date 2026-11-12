@@ -83,6 +83,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
                 $error = "Failed to upload poster image.";
             }
+        } elseif (!empty($_POST['poster_url'])) {
+            $posterQuery = ", poster = ?";
+            $params[] = trim($_POST['poster_url']);
         }
         
         if (empty($error) && $db) {
@@ -403,19 +406,27 @@ try {
                     </div>
                     <div class="card-body">
                         
-                        <?php if ($film['poster']): ?>
+                        <?php if (!empty($film['poster'])): 
+                            $posterSrc = (strpos($film['poster'], 'http') === 0) ? $film['poster'] : '../../assets/uploads/posters/' . $film['poster'];
+                        ?>
                         <div class="mb-3 text-center">
-                            <img src="../../assets/uploads/posters/<?php echo htmlspecialchars($film['poster']); ?>" class="img-thumbnail" style="max-height: 150px;">
+                            <img src="<?php echo htmlspecialchars($posterSrc); ?>" class="img-thumbnail" style="max-height: 150px;" alt="Poster">
                         </div>
                         <?php endif; ?>
 
                         <div class="form-group">
                             <label>Update Poster Image</label>
-                            <div class="custom-file">
+                            <div class="custom-file mb-2">
                                 <input type="file" name="poster" class="custom-file-input" id="posterInput" accept="image/*">
-                                <label class="custom-file-label" for="posterInput">Choose file</label>
+                                <label class="custom-file-label" for="posterInput">Choose file to upload</label>
                             </div>
-                            <small class="text-muted mt-1 d-block">Recommended size: 600x900 pixels.</small>
+                            <div class="input-group input-group-sm">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text"><i class="fas fa-link mr-1"></i> Or Poster URL</span>
+                                </div>
+                                <input type="text" name="poster_url" class="form-control" value="<?php echo htmlspecialchars($film['poster'] ?? ''); ?>" placeholder="https://... or assets/uploads/posters/...">
+                            </div>
+                            <small class="text-muted mt-1 d-block">Upload an image file or paste an image URL directly.</small>
                         </div>
 
                         <div class="form-group mt-3">

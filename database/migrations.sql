@@ -112,3 +112,27 @@ INSERT INTO site_settings (setting_key, setting_value, setting_type, setting_lab
 ('cinebridge_cta_url_1', 'about.php#cinebridge', 'text', 'CineBridge CTA Button 1 URL', 'CineBridge'),
 ('cinebridge_cta_text_2', 'JOIN AS INVESTOR', 'text', 'CineBridge CTA Button 2 Text', 'CineBridge'),
 ('cinebridge_cta_url_2', 'contact.php', 'text', 'CineBridge CTA Button 2 URL', 'CineBridge');
+
+-- Special Initiative (World Environment Day 2026) Settings
+INSERT INTO site_settings (setting_key, setting_value, setting_type, setting_label, setting_section) VALUES
+('initiative_tag', 'A Special Initiative By', 'text', 'Initiative Tagline (Top)', 'Special Initiative'),
+('initiative_org', 'Indo-Bangla International Film Festival', 'text', 'Initiative Organization Name', 'Special Initiative'),
+('initiative_topic', 'WORLD ENVIRONMENT DAY 2026', 'text', 'Initiative Topic / Occasion', 'Special Initiative'),
+('initiative_title', 'Whispers Of Tomorrow', 'text', 'Initiative Program Title', 'Special Initiative'),
+('initiative_desc', 'A dedicated screening program highlighting Nature, Climate Change & Our Global Future.', 'textarea', 'Program Description', 'Special Initiative'),
+('initiative_time_lbl', 'TIME', 'text', 'Time Label', 'Special Initiative'),
+('initiative_time_val', '5:00 PM onwards', 'text', 'Time Value', 'Special Initiative'),
+('initiative_date_lbl', 'DATE', 'text', 'Date Label', 'Special Initiative'),
+('initiative_date_val', '4TH JUNE, 2026', 'text', 'Date Value', 'Special Initiative'),
+('initiative_venue_lbl', 'VENUE', 'text', 'Venue Label', 'Special Initiative'),
+('initiative_venue_val', 'PRESS CLUB, KOLKATA', 'text', 'Venue Value', 'Special Initiative');
+
+-- Additional Mission Badge and Feature Pills
+INSERT INTO site_settings (setting_key, setting_value, setting_type, setting_label, setting_section) VALUES
+('mission_badge_val', '10+ Years', 'text', 'Years Badge (e.g. 10+ Years)', 'Vision & Mission'),
+('mission_badge_lbl', 'Of Cinematic Excellence', 'text', 'Years Badge Subtitle', 'Vision & Mission'),
+('mission_pill_1', 'Global Reach', 'text', 'Feature Pill 1', 'Vision & Mission'),
+('mission_pill_2', 'Creative Synergy', 'text', 'Feature Pill 2', 'Vision & Mission'),
+('mission_pill_3', 'Diverse Voices', 'text', 'Feature Pill 3', 'Vision & Mission'),
+('mission_pill_4', 'Industry Network', 'text', 'Feature Pill 4', 'Vision & Mission');
+
