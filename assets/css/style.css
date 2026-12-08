@@ -79,6 +79,26 @@ h4, h5, h6, .nav-link, .btn-premium {
     color: var(--primary-red) !important;
 }
 
+.bg-red {
+    background-color: var(--primary-red) !important;
+}
+
+.bg-navy {
+    background-color: var(--primary-navy) !important;
+}
+
+.text-navy {
+    color: var(--primary-navy) !important;
+}
+
+.border-red {
+    border-color: var(--primary-red) !important;
+}
+
+.fw-900 {
+    font-weight: 900 !important;
+}
+
 /* Decorative Film Slits & Separators */
 .separator-line {
     height: 3px;
