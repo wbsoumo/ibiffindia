@@ -32,10 +32,10 @@ if (empty($gallery)) {
 ?>
 
 <!-- Cinematic Page Header -->
-<section class="hero-section" style="background-image: url('assets/images/gallery-header-bg.png'); min-height: 50vh;">
+<section class="hero-section" style="background-image: url('assets/images/gallery-header.png');">
     <div class="hero-bg-overlay"></div>
     <div class="container hero-content text-center">
-        <h1 class="hero-title" style="font-size: 5rem;">
+        <h1 class="hero-title text-uppercase">
             <?php 
             $galTitle = getSetting('gallery_page_title', 'FESTIVAL GALLERY');
             $parts = explode(' ', $galTitle);
@@ -47,14 +47,14 @@ if (empty($gallery)) {
             }
             ?>
         </h1>
-        <p class="lead text-white fw-bold" style="letter-spacing: 5px;"><?php echo htmlspecialchars(getSetting('gallery_page_subtitle', 'MOMENTS THAT DEFINE CINEMA')); ?></p>
+        <p class="lead text-white fw-bold hero-subtitle-text mb-0"><?php echo htmlspecialchars(getSetting('gallery_page_subtitle', 'MOMENTS THAT DEFINE CINEMA')); ?></p>
     </div>
 </section>
 
-<section class="section-padding py-large bg-white text-black">
+<section class="inner-section bg-white text-black">
     <div class="container">
         <!-- Year Filter -->
-        <div class="year-filter d-flex justify-content-center flex-wrap gap-2 mb-5" data-aos="fade-up">
+        <div class="year-filter d-flex justify-content-center flex-wrap gap-2 mb-4 mb-md-5" data-aos="fade-up">
             <?php foreach($years as $year): ?>
                 <a href="photos.php?year=<?php echo $year; ?>" 
                    class="btn <?php echo ($selectedYear == $year) ? 'btn-red' : 'btn-outline-dark'; ?> px-4 fw-bold">

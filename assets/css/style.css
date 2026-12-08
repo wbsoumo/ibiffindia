@@ -34,6 +34,21 @@ h1, h2, h3, .brand-text {
     color: var(--primary-navy);
 }
 
+/* Ensure headings inside dark/colored sections are readable instead of inheriting dark navy */
+.text-white h1, .text-white h2, .text-white h3,
+.bg-black h1, .bg-black h2, .bg-black h3,
+.bg-dark h1, .bg-dark h2, .bg-dark h3,
+.hero-section h1, .hero-section h2, .hero-section h3,
+.page-hero-dark h1, .page-hero-dark h2, .page-hero-dark h3,
+.footer h1, .footer h2, .footer h3 {
+    color: var(--white);
+}
+
+.z-index-2 {
+    position: relative;
+    z-index: 2;
+}
+
 h4, h5, h6, .nav-link, .btn-premium {
     font-family: 'Barlow', sans-serif;
     text-transform: uppercase;
@@ -91,8 +106,79 @@ h4, h5, h6, .nav-link, .btn-premium {
     background: #050a12 !important; /* Deep cinematic navy */
     backdrop-filter: blur(15px);
     border-bottom: 2px solid var(--gold-solid);
-    padding: 15px 0;
+    padding: 12px 0;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    transition: padding 0.3s ease, background 0.3s ease;
+}
+
+.brand-logo {
+    height: 56px;
+    width: auto;
+    object-fit: contain;
+    transition: height 0.3s ease;
+}
+
+/* Inner Page Hero Banners (clearing fixed navbar cleanly without unwanted gaps) */
+.hero-section {
+    position: relative;
+    min-height: 300px;
+    padding: 128px 0 56px;
+    background-color: #050a12;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.hero-bg-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(3, 27, 51, 0.84) 0%, rgba(5, 10, 18, 0.78) 100%);
+    z-index: 1;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+}
+
+.hero-title {
+    font-size: clamp(2rem, 5vw, 4rem);
+    font-weight: 900;
+    color: var(--white) !important;
+    line-height: 1.15;
+    margin-bottom: 0.75rem;
+    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+.hero-subtitle-text {
+    letter-spacing: clamp(1.5px, 0.5vw, 4px);
+    font-size: clamp(0.85rem, 1.8vw, 1.1rem);
+}
+
+.page-hero-dark {
+    background: linear-gradient(135deg, #050a12 0%, #0a192f 100%);
+    padding: 128px 0 52px;
+    border-bottom: 2px solid rgba(197, 168, 128, 0.25);
+}
+
+.page-hero-dark h1 {
+    font-size: clamp(2rem, 4.5vw, 3.5rem);
+    color: var(--white) !important;
+    line-height: 1.15;
+}
+
+.inner-section {
+    padding: 56px 0;
+}
+
+.page-content-offset {
+    padding-top: 128px;
+    padding-bottom: 64px;
 }
 
 .navbar-brand .brand-text {
@@ -221,7 +307,7 @@ h4, h5, h6, .nav-link, .btn-premium {
 
 /* Top Image Slider Section */
 .top-image-slider {
-    padding-top: 110px; /* Offset for navbar */
+    padding-top: 82px; /* Exact offset for fixed navbar */
     width: 100%;
     background-color: #111;
 }
@@ -490,6 +576,19 @@ h4, h5, h6, .nav-link, .btn-premium {
 .initiative-details {
     border-top: 1px dashed rgba(49, 97, 66, 0.3);
     padding-top: 25px;
+}
+
+.initiative-detail-item:not(:last-child) {
+    border-bottom: 1px solid rgba(49, 97, 66, 0.15);
+    padding-bottom: 12px;
+}
+
+@media (min-width: 768px) {
+    .initiative-detail-item:not(:last-child) {
+        border-bottom: none;
+        padding-bottom: 0;
+        border-right: 1px solid rgba(49, 97, 66, 0.15);
+    }
 }
 
 .initiative-details h5 {
@@ -801,7 +900,12 @@ h4, h5, h6, .nav-link, .btn-premium {
 
 /* Spacing and Common Classes */
 .py-large {
-    padding: 110px 0;
+    padding: 72px 0;
+}
+
+.section-title {
+    font-size: clamp(1.65rem, 3.2vw, 2.5rem);
+    line-height: 1.2;
 }
 
 .section-tag {
@@ -817,7 +921,7 @@ h4, h5, h6, .nav-link, .btn-premium {
 .section-heading {
     font-family: 'Cinzel', serif;
     font-weight: 900;
-    font-size: 2.6rem;
+    font-size: clamp(1.65rem, 3.2vw, 2.6rem);
     color: var(--primary-navy);
 }
 

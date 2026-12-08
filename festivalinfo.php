@@ -32,10 +32,10 @@ if ($db) {
 ?>
 
 <!-- Cinematic Page Header -->
-<section class="hero-section" style="background-image: url('assets/images/hero-bg.png'); min-height: 50vh;">
+<section class="hero-section" style="background-image: url('assets/images/hero-bg.png');">
     <div class="hero-bg-overlay"></div>
     <div class="container hero-content text-center">
-        <h1 class="hero-title" style="font-size: 5rem;">
+        <h1 class="hero-title text-uppercase">
             <?php 
             $festTitle = getSetting('festinfo_page_title', 'FESTIVAL INFO');
             $parts = explode(' ', $festTitle);
@@ -47,19 +47,19 @@ if ($db) {
             }
             ?>
         </h1>
-        <p class="lead text-white fw-bold" style="letter-spacing: 5px;"><?php echo htmlspecialchars(getSetting('festinfo_page_subtitle', 'SCREENINGS, TALKS & MASTERCLASSES')); ?></p>
+        <p class="lead text-white fw-bold hero-subtitle-text mb-0"><?php echo htmlspecialchars(getSetting('festinfo_page_subtitle', 'SCREENINGS, TALKS & MASTERCLASSES')); ?></p>
     </div>
 </section>
 
-<section class="section-padding py-large bg-white text-black">
+<section class="inner-section bg-white text-black">
     <div class="container">
-        <div class="text-center mb-5" data-aos="fade-up">
+        <div class="text-center mb-4 mb-md-5" data-aos="fade-up">
             <h6 class="text-uppercase red fw-bold mb-2">Schedule</h6>
-            <h2 class="section-title mb-4"><?php echo htmlspecialchars(getSetting('festinfo_schedule_title', 'FESTIVAL PROGRAM')); ?></h2>
+            <h2 class="section-title mb-3"><?php echo htmlspecialchars(getSetting('festinfo_schedule_title', 'FESTIVAL PROGRAM')); ?></h2>
             <p class="text-muted mx-auto" style="max-width: 600px;"><?php echo htmlspecialchars(getSetting('festinfo_schedule_text', 'Experience the best of world cinema. Join us for screenings, masterclasses, and exclusive Q&A sessions.')); ?></p>
         </div>
 
-        <div class="timeline-container mt-5">
+        <div class="timeline-container mt-4">
             <?php if (empty($groupedEvents)): ?>
                 <div class="text-center py-5">
                     <p class="text-muted">Festival schedule for the 2024 edition will be announced soon.</p>
@@ -83,7 +83,7 @@ if ($db) {
                     </div>
                 </div>
                 
-                <div class="schedule-list ms-4 ps-4 border-start border-2 border-light">
+                <div class="schedule-list ms-2 ms-md-4 ps-3 ps-md-4 border-start border-2 border-light">
                     <?php foreach($events as $event): ?>
                     <div class="schedule-item mb-4" data-aos="fade-left">
                         <div class="glass-card bg-light border-0 shadow-sm p-4">
@@ -189,13 +189,18 @@ if ($db) {
 .schedule-item::before {
     content: '';
     position: absolute;
-    left: -29px;
+    left: -23px;
     top: 25px;
     width: 12px;
     height: 12px;
     background: var(--primary-red);
     border-radius: 50%;
     z-index: 2;
+}
+@media (min-width: 768px) {
+    .schedule-item::before {
+        left: -31px;
+    }
 }
 </style>
 

@@ -45,10 +45,6 @@ $pageTitle = $film['title'];
 require_once 'includes/header.php';
 require_once 'includes/navbar.php';
 
-// Reload CSS with absolute path
-echo '<link rel="stylesheet" href="' . SITE_URL . '/assets/css/style.css">';
-echo '<link rel="stylesheet" href="' . SITE_URL . '/assets/css/responsive.css">';
-
 // Parse Trailer
 $yt_url = $film['trailer_url'] ?? '';
 $yt_id = "";
@@ -66,8 +62,10 @@ if (empty($film['banner'])) {
     body { background-color: #080a0e; color: #f0f0f0; }
     .film-hero {
         position: relative;
-        height: 70vh;
-        min-height: 500px;
+        min-height: 460px;
+        padding-top: 100px;
+        display: flex;
+        align-items: flex-end;
         background-size: cover;
         background-position: center top;
         background-attachment: fixed;
@@ -76,15 +74,17 @@ if (empty($film['banner'])) {
         content: '';
         position: absolute;
         inset: 0;
-        background: linear-gradient(to bottom, rgba(8, 10, 14, 0.3) 0%, rgba(8, 10, 14, 1) 100%);
+        background: linear-gradient(to bottom, rgba(8, 10, 14, 0.45) 0%, rgba(8, 10, 14, 1) 100%);
     }
-    .hero-content {
-        position: absolute;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        padding-bottom: 3rem;
+    .film-hero .hero-content {
+        position: relative;
+        width: 100%;
+        padding-bottom: 2.5rem;
         z-index: 2;
+    }
+    .film-hero h1 {
+        font-size: clamp(1.75rem, 4vw, 3.25rem);
+        color: #ffffff !important;
     }
     .film-poster {
         width: 100%;
@@ -96,17 +96,25 @@ if (empty($film['banner'])) {
         z-index: 3;
     }
     @media (min-width: 992px) {
+        .film-hero {
+            height: 68vh;
+        }
         .film-poster {
             margin-top: -150px;
         }
     }
     @media (max-width: 991px) {
+        .film-hero {
+            min-height: 320px;
+            background-attachment: scroll;
+            padding-top: 105px;
+        }
         .film-poster {
-            margin-top: -80px;
+            margin-top: -40px;
             max-width: 220px;
         }
-        .hero-content {
-            padding-bottom: 6rem;
+        .film-hero .hero-content {
+            padding-bottom: 3rem;
         }
     }
     .text-gold { color: #d4af37; }

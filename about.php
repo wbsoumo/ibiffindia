@@ -4,17 +4,17 @@ require_once 'includes/header.php';
 require_once 'includes/navbar.php'; 
 ?>
 
-<!-- Simple Header -->
-<section class="py-5 bg-black text-white mt-5">
-    <div class="container py-5">
+<!-- Page Header -->
+<section class="page-hero-dark text-white">
+    <div class="container">
         <div class="text-center" data-aos="fade-up">
-            <h1 class="display-3 fw-900 mb-3">OUR <span class="red">STORY</span></h1>
-            <p class="lead opacity-75 text-uppercase fw-bold" style="letter-spacing: 3px;"><?php echo htmlspecialchars(getSetting('about_tagline', 'Bridging the cinematic gap between India and Bangladesh.')); ?></p>
+            <h1 class="fw-900 mb-3">OUR <span class="red">STORY</span></h1>
+            <p class="lead opacity-75 text-uppercase fw-bold hero-subtitle-text mb-0"><?php echo htmlspecialchars(getSetting('about_tagline', 'Bridging the cinematic gap between India and Bangladesh.')); ?></p>
         </div>
     </div>
 </section>
 
-<section class="py-large bg-white text-black">
+<section class="inner-section bg-white text-black">
     <div class="container">
         <div class="row g-5 align-items-center">
             <div class="col-lg-6" data-aos="fade-right">
@@ -44,8 +44,8 @@ require_once 'includes/navbar.php';
             <div class="col-lg-6" data-aos="fade-left">
                 <div class="position-relative">
                     <img src="<?php echo htmlspecialchars(getSetting('about_poster_image', 'assets/images/festival-poster.png')); ?>" class="img-fluid shadow-lg w-100" alt="Festival Poster" style="border-radius: 4px;">
-                    <div class="experience-box bg-red text-white p-4 position-absolute bottom-0 start-0 m-4 shadow">
-                        <h2 class="mb-0 fw-900"><?php echo htmlspecialchars(getSetting('about_poster_year', '2026')); ?></h2>
+                    <div class="experience-box bg-red text-white p-3 p-md-4 position-absolute bottom-0 start-0 m-3 m-md-4 shadow">
+                        <h2 class="mb-0 fw-900 text-white"><?php echo htmlspecialchars(getSetting('about_poster_year', '2026')); ?></h2>
                         <p class="mb-0 small fw-bold"><?php echo htmlspecialchars(getSetting('about_poster_edition', 'JANUARY EDITION')); ?></p>
                     </div>
                 </div>
@@ -54,7 +54,7 @@ require_once 'includes/navbar.php';
     </div>
 </section>
 
-<section class="py-large bg-light text-black">
+<section class="inner-section bg-light text-black">
     <div class="container">
         <div class="text-center mb-5" data-aos="fade-up">
             <h6 class="text-uppercase red fw-bold mb-2">Philosophy</h6>

@@ -6,9 +6,9 @@ require_once 'includes/header.php';
 require_once 'includes/navbar.php'; 
 ?>
 
-<section class="section-padding py-large bg-white text-black mt-5">
+<section class="page-content-offset bg-white text-black">
     <div class="container">
-        <div class="text-center mb-5" data-aos="fade-up">
+        <div class="text-center mb-4 mb-md-5" data-aos="fade-up">
             <h6 class="text-uppercase red fw-bold mb-2">Get in Touch</h6>
             <h2 class="section-title mb-4">CONTACT <span class="red">IBIFF INDIA</span></h2>
             <p class="text-muted mx-auto" style="max-width: 600px;">Have questions about submissions, tickets, or sponsorships? Reach out to our dedicated festival team.</p>
@@ -28,9 +28,9 @@ require_once 'includes/navbar.php';
             </div>
         <?php endif; ?>
 
-        <div class="row g-5">
+        <div class="row g-4 g-lg-5">
             <div class="col-lg-5" data-aos="fade-right">
-                <div class="p-5 bg-light h-100 rounded-4">
+                <div class="p-4 p-md-5 bg-light h-100 rounded-4">
                     <h3 class="fw-900 text-uppercase mb-4">Contact Info</h3>
                     <div class="d-flex mb-4">
                         <div class="bg-red text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 60px; height: 60px; flex-shrink: 0;">
@@ -73,7 +73,7 @@ require_once 'includes/navbar.php';
             </div>
             
             <div class="col-lg-7" data-aos="fade-left">
-                <div class="p-5 border border-light shadow-sm rounded-4 bg-white">
+                <div class="p-4 p-md-5 border border-light shadow-sm rounded-4 bg-white">
                     <form action="process-contact.php" method="POST">
                         <div class="row g-4">
                             <div class="col-md-6">

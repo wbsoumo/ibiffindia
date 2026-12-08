@@ -381,15 +381,15 @@ if (empty($whyBullets)) {
                     
                     <div class="initiative-details text-center">
                         <div class="row g-3">
-                            <div class="col-md-4 border-end border-opacity-10 border-success">
+                            <div class="col-md-4 initiative-detail-item">
                                 <p class="mb-0 text-muted small uppercase fw-bold font-barlow"><?php echo htmlspecialchars(getSetting('initiative_time_lbl', 'TIME')); ?></p>
                                 <h5 class="fw-bold mb-0"><?php echo htmlspecialchars(getSetting('initiative_time_val', '5:00 PM onwards')); ?></h5>
                             </div>
-                            <div class="col-md-4 border-end border-opacity-10 border-success">
+                            <div class="col-md-4 initiative-detail-item">
                                 <p class="mb-0 text-muted small uppercase fw-bold font-barlow"><?php echo htmlspecialchars(getSetting('initiative_date_lbl', 'DATE')); ?></p>
                                 <h5 class="fw-bold mb-0"><?php echo htmlspecialchars(getSetting('initiative_date_val', '4TH JUNE, 2026')); ?></h5>
                             </div>
-                            <div class="col-md-4">
+                            <div class="col-md-4 initiative-detail-item">
                                 <p class="mb-0 text-muted small uppercase fw-bold font-barlow"><?php echo htmlspecialchars(getSetting('initiative_venue_lbl', 'VENUE')); ?></p>
                                 <h5 class="fw-bold mb-0"><?php echo htmlspecialchars(getSetting('initiative_venue_val', 'PRESS CLUB, KOLKATA')); ?></h5>
                             </div>
@@ -675,7 +675,7 @@ if (empty($whyBullets)) {
         <p class="lead mb-5 max-w-700 mx-auto opacity-90" style="font-size: 1.1rem;">
             <?php echo htmlspecialchars(getSetting('cinebridge_subtitle')); ?>
         </p>
-        <div class="d-flex justify-content-center gap-3">
+        <div class="d-flex justify-content-center flex-wrap gap-3">
             <?php if (getSetting('cinebridge_cta_text_1')): ?>
                 <a href="<?php echo htmlspecialchars(getSetting('cinebridge_cta_url_1', 'about.php#cinebridge')); ?>" class="btn btn-premium btn-red shadow">
                     <?php echo htmlspecialchars(getSetting('cinebridge_cta_text_1')); ?>

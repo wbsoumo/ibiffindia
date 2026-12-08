@@ -2,7 +2,7 @@
 <nav class="navbar navbar-expand-lg navbar-dark fixed-top main-navbar">
     <div class="container">
         <a class="navbar-brand" href="index.php">
-            <img src="<?php echo htmlspecialchars($siteLogo); ?>" alt="IBIFF INDIA Logo" class="brand-logo me-2" height="60">
+            <img src="<?php echo htmlspecialchars($siteLogo); ?>" alt="IBIFF INDIA Logo" class="brand-logo me-2">
         </a>
         <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
             <i class="fas fa-bars" style="color: var(--light-cream); font-size: 1.5rem;"></i>

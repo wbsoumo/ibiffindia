@@ -11,7 +11,7 @@
                     <a href="https://youtube.com/@ibiffindia?si=bNemnijEP6h3tbXH" target="_blank" class="text-white"><i class="fab fa-youtube"></i></a>
                 </div>
             </div>
-            <div class="col-lg-2 ms-auto">
+            <div class="col-6 col-lg-2 ms-lg-auto">
                 <h6 class="mb-4 fw-900 text-uppercase red">Quick Links</h6>
                 <ul class="list-unstyled footer-links">
                     <li><a href="index.php" class="text-white-50 text-decoration-none small fw-bold">HOME</a></li>
@@ -20,7 +20,7 @@
                     <li><a href="photos.php" class="text-white-50 text-decoration-none small fw-bold">GALLERY</a></li>
                 </ul>
             </div>
-            <div class="col-lg-2">
+            <div class="col-6 col-lg-2">
                 <h6 class="mb-4 fw-900 text-uppercase red">Festival</h6>
                 <ul class="list-unstyled footer-links">
                     <li><a href="festivalinfo.php" class="text-white-50 text-decoration-none small fw-bold">SCHEDULE</a></li>

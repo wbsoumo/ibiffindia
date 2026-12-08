@@ -24,17 +24,17 @@ foreach ($dbYears as $dy) {
 ?>
 
 <!-- Page Header -->
-<section class="py-5 bg-black text-white mt-5">
-    <div class="container py-5 text-center" data-aos="fade-up">
-        <h1 class="display-4 fw-900 mb-3 text-uppercase"><?php echo htmlspecialchars(getSetting('films_page_title', 'OFFICIAL SELECTION')); ?></h1>
-        <p class="lead opacity-75 mb-0" style="letter-spacing: 2px;"><?php echo htmlspecialchars(getSetting('films_page_subtitle', 'Discover the visionary cinematic works from across the globe.')); ?></p>
+<section class="page-hero-dark text-white">
+    <div class="container text-center" data-aos="fade-up">
+        <h1 class="fw-900 mb-3 text-uppercase"><?php echo htmlspecialchars(getSetting('films_page_title', 'OFFICIAL SELECTION')); ?></h1>
+        <p class="lead opacity-75 mb-0 hero-subtitle-text"><?php echo htmlspecialchars(getSetting('films_page_subtitle', 'Discover the visionary cinematic works from across the globe.')); ?></p>
     </div>
 </section>
 
-<section class="section-padding py-large bg-white text-black">
+<section class="inner-section bg-white text-black">
     <div class="container">
         <!-- Year Filter -->
-        <div class="year-filter d-flex justify-content-center flex-wrap gap-2 mb-5" data-aos="fade-up">
+        <div class="year-filter d-flex justify-content-center flex-wrap gap-2 mb-4 mb-md-5" data-aos="fade-up">
             <?php foreach($years as $year): ?>
                 <a href="films.php?year=<?php echo $year; ?>" 
                    class="btn <?php echo ($selectedYear == $year) ? 'btn-red' : 'btn-outline-dark'; ?> px-4">

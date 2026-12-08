@@ -19,18 +19,18 @@ $director_films = $stmt->fetchAll();
 
 ?>
 
-<div class="bg-black text-white pb-5" style="min-height: 100vh; padding-top: 120px;">
+<div class="bg-black text-white page-content-offset" style="min-height: 100vh;">
     <div class="container">
         
         <!-- Director Header -->
         <div class="row align-items-center mb-5 border-bottom border-secondary border-opacity-25 pb-5">
             <div class="col-md-3 text-center text-md-start mb-4 mb-md-0">
-                <div class="bg-dark d-inline-flex align-items-center justify-content-center rounded-circle border border-2 border-gold shadow-lg" style="width: 200px; height: 200px; overflow: hidden;">
-                    <i class="fas fa-user-tie fa-5x text-muted opacity-50"></i>
+                <div class="bg-dark d-inline-flex align-items-center justify-content-center rounded-circle border border-2 border-gold shadow-lg" style="width: 160px; height: 160px; overflow: hidden;">
+                    <i class="fas fa-user-tie fa-4x text-muted opacity-50"></i>
                 </div>
             </div>
             <div class="col-md-9 text-center text-md-start">
-                <h1 class="display-3 fw-bold mb-2 text-uppercase" style="font-family: 'Barlow', sans-serif;"><?php echo $name; ?></h1>
+                <h1 class="fw-bold mb-2 text-uppercase text-white" style="font-family: 'Barlow', sans-serif; font-size: clamp(1.85rem, 4.5vw, 3.5rem);"><?php echo $name; ?></h1>
                 <p class="text-gold fw-bold letter-spacing-1 mb-4">AWARD-WINNING DIRECTOR & CINEMATOGRAPHER</p>
                 <p class="fs-5 text-light opacity-75 max-w-700">
                     <?php echo $name; ?> is an acclaimed filmmaker known for a unique visionary style and compelling storytelling. Their work has been featured in major international festivals, bringing authentic narratives to the global stage.
