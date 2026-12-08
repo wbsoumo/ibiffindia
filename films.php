@@ -165,7 +165,9 @@ sort($genres);
                     </div>
                 </div>
             <?php else: foreach($films as $idx => $film): 
-                $posterUrl = strpos($film['poster'], 'http') === 0 ? $film['poster'] : 'assets/uploads/posters/' . $film['poster'];
+                $posterUrl = empty($film['poster']) ? 'https://images.unsplash.com/photo-1485846234645-a62644f84728?q=80&w=800' : (strpos($film['poster'], 'http') === 0 ? $film['poster'] : 'assets/uploads/posters/' . $film['poster']);
+                $filmTitle = !empty($film['title']) ? $film['title'] : 'Untitled Film';
+                $filmDirector = $film['director'] ?? '';
                 $ratingVal = !empty($film['rating_score']) ? floatval($film['rating_score']) : 0;
                 $searchBlob = strtolower(trim(($film['title'] ?? '') . ' ' . ($film['director'] ?? '') . ' ' . ($film['genre'] ?? '') . ' ' . ($film['language'] ?? '') . ' ' . ($film['country'] ?? '')));
                 $genreLower = strtolower($film['genre'] ?? '');
@@ -221,10 +223,12 @@ sort($genres);
 
                         <div class="film-meta p-2 p-md-3 flex-grow-1 d-flex flex-column justify-content-between">
                             <div>
-                                <h6 class="text-navy mb-1 fw-900 text-uppercase text-truncate" style="letter-spacing: 0.4px;" title="<?php echo htmlspecialchars($film['title']); ?>">
-                                    <?php echo htmlspecialchars($film['title']); ?>
+                                <h6 class="text-navy mb-1 fw-900 text-uppercase text-truncate" style="letter-spacing: 0.4px;" title="<?php echo htmlspecialchars($filmTitle); ?>">
+                                    <?php echo htmlspecialchars($filmTitle); ?>
                                 </h6>
-                                <p class="text-muted small mb-1 fw-semibold text-truncate">DIR: <?php echo htmlspecialchars($film['director']); ?></p>
+                                <?php if ($filmDirector !== ''): ?>
+                                    <p class="text-muted small mb-1 fw-semibold text-truncate">DIR: <?php echo htmlspecialchars($filmDirector); ?></p>
+                                <?php endif; ?>
                             </div>
                             <?php if (!empty($film['awards']) || !empty($film['language']) || !empty($film['country'])): ?>
                                 <div class="pt-2 mt-1 border-top d-flex flex-wrap justify-content-between align-items-center gap-1" style="font-size: 0.72rem;">

@@ -8,12 +8,15 @@ if ($db) {
 $isAjax = !empty($_POST['ajax_upload']) || (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest');
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $title = sanitize($_POST['title']);
-    $director = sanitize($_POST['director']);
+    $title = sanitize($_POST['title'] ?? '');
+    $director = sanitize($_POST['director'] ?? '');
     $year = normalizeYear($_POST['year'] ?? 0);
-    $genre = sanitize($_POST['genre']);
-    $duration = sanitize($_POST['duration']);
-    $synopsis = sanitize($_POST['synopsis']);
+    if (!isValidEditionYear($year)) {
+        $year = intval(date('Y'));
+    }
+    $genre = sanitize($_POST['genre'] ?? '');
+    $duration = sanitize($_POST['duration'] ?? '');
+    $synopsis = sanitize($_POST['synopsis'] ?? '');
     $age_rating = sanitize($_POST['age_rating'] ?? '');
     $rating_score = floatval($_POST['rating_score'] ?? 0);
     $rating_count = sanitize($_POST['rating_count'] ?? '');
@@ -27,13 +30,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $is_featured = !empty($_POST['is_featured']) ? 1 : 0;
     $poster = ''; // Will handle file upload below
     $banner = ''; // Will handle banner upload below
-    $slug = createSlug($title) . '-' . time();
+    $slugBase = createSlug($title);
+    $slug = ($slugBase !== '' ? $slugBase : 'film') . '-' . time() . '-' . mt_rand(100, 999);
 
-    if (empty($title) || empty($director)) {
-        $error = "Title and Director are required.";
-    } elseif (!isValidEditionYear($year)) {
-        $error = "Please enter a valid release year (e.g. " . date('Y') . ").";
-    } else {
+    if (true) {
         // Handle Poster Upload
         if (isset($_FILES['poster']) && $_FILES['poster']['error'] === UPLOAD_ERR_OK) {
             $uploadDir = __DIR__ . '/../../assets/uploads/posters/';
@@ -167,24 +167,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </div>
                     <div class="card-body">
                         <div class="form-group">
-                            <label>Film Title <span class="text-danger">*</span></label>
+                            <label>Film Title</label>
                             <div class="input-group">
                                 <div class="input-group-prepend">
                                     <span class="input-group-text"><i class="fas fa-heading"></i></span>
                                 </div>
-                                <input type="text" name="title" class="form-control" placeholder="Enter film title" required>
+                                <input type="text" name="title" class="form-control" placeholder="Enter film title">
                             </div>
                         </div>
 
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label>Director <span class="text-danger">*</span></label>
+                                    <label>Director</label>
                                     <div class="input-group">
                                         <div class="input-group-prepend">
                                             <span class="input-group-text"><i class="fas fa-user-director"></i><i class="fas fa-video"></i></span>
                                         </div>
-                                        <input type="text" name="director" class="form-control" placeholder="Director name" required>
+                                        <input type="text" name="director" class="form-control" placeholder="Director name">
                                     </div>
                                 </div>
                             </div>
@@ -204,12 +204,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <div class="row">
                             <div class="col-md-4">
                                 <div class="form-group">
-                                    <label>Release Year <span class="text-danger">*</span></label>
+                                    <label>Release Year</label>
                                     <div class="input-group">
                                         <div class="input-group-prepend">
                                             <span class="input-group-text"><i class="fas fa-calendar-alt"></i></span>
                                         </div>
-                                        <input type="number" name="year" class="form-control" value="<?php echo htmlspecialchars($_POST['year'] ?? date('Y')); ?>" placeholder="e.g. <?php echo date('Y'); ?>" required>
+                                        <input type="number" name="year" class="form-control" value="<?php echo htmlspecialchars($_POST['year'] ?? date('Y')); ?>" placeholder="e.g. <?php echo date('Y'); ?>">
                                     </div>
                                 </div>
                             </div>
@@ -382,9 +382,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <div class="card-body">
                         
                         <div class="form-group">
-                            <label>Poster Image <span class="text-danger">*</span></label>
+                            <label>Poster Image</label>
                             <div class="custom-file">
-                                <input type="file" name="poster" class="custom-file-input" id="posterInput" accept="image/*" required>
+                                <input type="file" name="poster" class="custom-file-input" id="posterInput" accept="image/*">
                                 <label class="custom-file-label" for="posterInput">Choose file</label>
                             </div>
                             <small class="text-muted mt-1 d-block">Recommended size: 600x900 pixels.</small>
@@ -405,7 +405,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 <div class="input-group-prepend">
                                     <span class="input-group-text"><i class="fab fa-youtube text-danger"></i></span>
                                 </div>
-                                <input type="url" name="trailer_url" class="form-control" placeholder="https://youtube.com/watch?v=...">
+                                <input type="text" name="trailer_url" class="form-control" placeholder="https://youtube.com/watch?v=...">
                             </div>
                             <small class="text-muted mt-1 d-block">YouTube link or direct video URL.</small>
                         </div>

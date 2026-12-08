@@ -185,11 +185,13 @@ if ($db) {
                 <tbody>
                     <?php if(empty($films)): ?>
                         <tr><td colspan="7" class="text-center text-muted py-5">No films found matching your criteria.</td></tr>
-                    <?php else: foreach($films as $film): ?>
+                    <?php else: foreach($films as $film): 
+                        $thumbSrc = empty($film['poster']) ? '../../assets/images/hero-bg.png' : (strpos($film['poster'], 'http') === 0 ? $film['poster'] : '../../assets/uploads/posters/' . $film['poster']);
+                    ?>
                     <tr>
-                        <td><img src="<?php echo strpos($film['poster'], 'http') === 0 ? htmlspecialchars($film['poster']) : '../../assets/uploads/posters/' . htmlspecialchars($film['poster']); ?>" class="rounded" width="48" height="68" style="object-fit: cover;" onerror="this.src='../../assets/images/hero-bg.png'"></td>
+                        <td><img src="<?php echo htmlspecialchars($thumbSrc); ?>" class="rounded" width="48" height="68" style="object-fit: cover;" onerror="this.src='../../assets/images/hero-bg.png'"></td>
                         <td>
-                            <div class="font-weight-bold"><?php echo htmlspecialchars($film['title']); ?></div>
+                            <div class="font-weight-bold"><?php echo htmlspecialchars(!empty($film['title']) ? $film['title'] : 'Untitled Film'); ?></div>
                             <?php if (!empty($film['festival_status'])): ?>
                                 <span class="badge badge-light border text-dark small"><?php echo htmlspecialchars($film['festival_status']); ?></span>
                             <?php endif; ?>
@@ -197,9 +199,9 @@ if ($db) {
                                 <span class="badge badge-warning text-dark small"><i class="fas fa-trophy mr-1"></i><?php echo htmlspecialchars($film['awards']); ?></span>
                             <?php endif; ?>
                         </td>
-                        <td><?php echo htmlspecialchars($film['director']); ?></td>
+                        <td><?php echo htmlspecialchars(!empty($film['director']) ? $film['director'] : '—'); ?></td>
                         <td><span class="badge badge-dark"><?php echo $film['year']; ?></span></td>
-                        <td><span class="badge badge-secondary"><?php echo htmlspecialchars($film['genre']); ?></span></td>
+                        <td><?php if (!empty($film['genre'])): ?><span class="badge badge-secondary"><?php echo htmlspecialchars($film['genre']); ?></span><?php else: ?><span class="text-muted small">—</span><?php endif; ?></td>
                         <td>
                             <a href="index.php?toggle_featured=<?php echo $film['id']; ?>" class="btn btn-xs <?php echo !empty($film['is_featured']) ? 'btn-warning' : 'btn-outline-secondary'; ?>" title="Toggle Featured on Homepage">
                                 <i class="fas fa-star"></i>

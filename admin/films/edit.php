@@ -37,12 +37,15 @@ if (isset($_GET['delete_photo'])) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $title = sanitize($_POST['title']);
-    $director = sanitize($_POST['director']);
+    $title = sanitize($_POST['title'] ?? '');
+    $director = sanitize($_POST['director'] ?? '');
     $year = normalizeYear($_POST['year'] ?? 0);
-    $genre = sanitize($_POST['genre']);
-    $duration = sanitize($_POST['duration']);
-    $synopsis = sanitize($_POST['synopsis']);
+    if (!isValidEditionYear($year)) {
+        $year = intval(date('Y'));
+    }
+    $genre = sanitize($_POST['genre'] ?? '');
+    $duration = sanitize($_POST['duration'] ?? '');
+    $synopsis = sanitize($_POST['synopsis'] ?? '');
     $age_rating = sanitize($_POST['age_rating'] ?? '');
     $rating_score = floatval($_POST['rating_score'] ?? 0);
     $rating_count = sanitize($_POST['rating_count'] ?? '');
@@ -68,11 +71,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $aspect_ratio = sanitize($_POST['aspect_ratio'] ?? '');
     $sound_mix = sanitize($_POST['sound_mix'] ?? '');
 
-    if (empty($title) || empty($director)) {
-        $error = "Title and Director are required.";
-    } elseif (!isValidEditionYear($year)) {
-        $error = "Please enter a valid release year (e.g. " . date('Y') . ").";
-    } else {
+    if (true) {
         // Handle Poster & Banner Upload
         $posterQuery = "";
         $bannerQuery = "";
@@ -244,24 +243,24 @@ try {
                     </div>
                     <div class="card-body">
                         <div class="form-group">
-                            <label>Film Title <span class="text-danger">*</span></label>
+                            <label>Film Title</label>
                             <div class="input-group">
                                 <div class="input-group-prepend">
                                     <span class="input-group-text"><i class="fas fa-heading"></i></span>
                                 </div>
-                                <input type="text" name="title" class="form-control" value="<?php echo htmlspecialchars($film['title']); ?>" required>
+                                <input type="text" name="title" class="form-control" value="<?php echo htmlspecialchars($film['title']); ?>">
                             </div>
                         </div>
 
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label>Director <span class="text-danger">*</span></label>
+                                    <label>Director</label>
                                     <div class="input-group">
                                         <div class="input-group-prepend">
                                             <span class="input-group-text"><i class="fas fa-user-director"></i><i class="fas fa-video"></i></span>
                                         </div>
-                                        <input type="text" name="director" class="form-control" value="<?php echo htmlspecialchars($film['director']); ?>" required>
+                                        <input type="text" name="director" class="form-control" value="<?php echo htmlspecialchars($film['director']); ?>">
                                     </div>
                                 </div>
                             </div>
@@ -281,12 +280,12 @@ try {
                         <div class="row">
                             <div class="col-md-4">
                                 <div class="form-group">
-                                    <label>Release Year <span class="text-danger">*</span></label>
+                                    <label>Release Year</label>
                                     <div class="input-group">
                                         <div class="input-group-prepend">
                                             <span class="input-group-text"><i class="fas fa-calendar-alt"></i></span>
                                         </div>
-                                        <input type="number" name="year" class="form-control" value="<?php echo htmlspecialchars($film['year']); ?>" required>
+                                        <input type="number" name="year" class="form-control" value="<?php echo htmlspecialchars($film['year']); ?>">
                                     </div>
                                 </div>
                             </div>
@@ -500,7 +499,7 @@ try {
                                 <div class="input-group-prepend">
                                     <span class="input-group-text"><i class="fab fa-youtube text-danger"></i></span>
                                 </div>
-                                <input type="url" name="trailer_url" class="form-control" value="<?php echo htmlspecialchars($film['trailer_url'] ?? ''); ?>">
+                                <input type="text" name="trailer_url" class="form-control" value="<?php echo htmlspecialchars($film['trailer_url'] ?? ''); ?>">
                             </div>
                             <small class="text-muted mt-1 d-block">YouTube link or direct video URL.</small>
                         </div>
