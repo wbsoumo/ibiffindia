@@ -51,8 +51,8 @@ $yt_id = "";
 if (preg_match('/(embed\/|v=)([^&?]+)/', $yt_url, $matches)) {
     $yt_id = $matches[2];
 }
-$posterUrl = strpos($film['poster'], 'http') === 0 ? $film['poster'] : 'assets/uploads/posters/' . $film['poster'];
-$bannerUrl = strpos($film['banner'], 'http') === 0 ? $film['banner'] : 'assets/uploads/films/' . $film['banner'];
+$posterUrl = (!empty($film['poster']) && strpos($film['poster'], 'http') === 0) ? $film['poster'] : 'assets/uploads/posters/' . ($film['poster'] ?? '');
+$bannerUrl = (!empty($film['banner']) && strpos($film['banner'], 'http') === 0) ? $film['banner'] : 'assets/uploads/films/' . ($film['banner'] ?? '');
 if (empty($film['banner'])) {
     $bannerUrl = "https://images.unsplash.com/photo-1485846234645-a62644f84728?q=80&w=1920"; // Default cinematic backdrop
 }
@@ -150,6 +150,12 @@ if (empty($film['banner'])) {
         <div class="row">
             <div class="col-lg-3 d-none d-lg-block"></div> <!-- Spacer for poster -->
             <div class="col-lg-9 text-center text-lg-start">
+                <?php if (!empty($film['festival_status'])): ?>
+                    <span class="badge bg-danger text-uppercase px-3 py-2 mb-2"><?php echo htmlspecialchars($film['festival_status']); ?></span>
+                <?php endif; ?>
+                <?php if (!empty($film['awards'])): ?>
+                    <span class="badge bg-warning text-dark text-uppercase px-3 py-2 mb-2 ms-1"><i class="fas fa-trophy me-1"></i><?php echo htmlspecialchars($film['awards']); ?></span>
+                <?php endif; ?>
                 <h1 class="display-3 fw-bold text-white mb-2" style="font-family: 'Cinzel', serif; letter-spacing: 2px;">
                     <?php echo htmlspecialchars($film['title']); ?>
                 </h1>

@@ -136,15 +136,34 @@ function getEditionYears($db, $table, $baseStart = 2024, $baseEnd = 2017) {
         }
     }
 
+    $editionYears = [];
+    if ($db) {
+        try {
+            ensureEditionsSchema($db);
+            $edStmt = $db->query("SELECT year FROM editions WHERE is_active = 1 AND year > 0 ORDER BY year DESC");
+            if ($edStmt) {
+                foreach ($edStmt->fetchAll(PDO::FETCH_COLUMN) as $edYear) {
+                    $normalized = normalizeYear($edYear);
+                    if ($normalized > 0) {
+                        $editionYears[] = $normalized;
+                    }
+                }
+            }
+        } catch (Exception $e) {
+            $editionYears = [];
+        }
+    }
+
     $dbYears = array_values(array_unique($dbYears));
     rsort($dbYears);
 
-    $allYears = array_values(array_unique(array_merge($dbYears, range($baseStart, $baseEnd))));
+    $allYears = array_values(array_unique(array_merge($dbYears, $editionYears, range($baseStart, $baseEnd))));
     rsort($allYears);
 
     return [
         'years' => $allYears,
         'dbYears' => $dbYears,
+        'editionYears' => array_values(array_unique($editionYears)),
     ];
 }
 
@@ -167,5 +186,114 @@ function fetchByEditionYear($db, $table, $selectedYear, $orderBy) {
     }
 
     return $stmt->fetchAll();
+}
+
+/**
+ * Safely check if a column exists on a table and add it if missing.
+ */
+function ensureTableColumn($db, $table, $column, $definition) {
+    static $checked = [];
+    $key = $table . '.' . $column;
+    if (isset($checked[$key]) || !$db) {
+        return;
+    }
+    $checked[$key] = true;
+    try {
+        $stmt = $db->query("SHOW COLUMNS FROM `{$table}` LIKE " . $db->quote($column));
+        if ($stmt && !$stmt->fetch()) {
+            $db->exec("ALTER TABLE `{$table}` ADD COLUMN `{$column}` {$definition}");
+        }
+    } catch (Exception $e) {
+        // Ignore if table doesn't exist or DB isn't MySQL
+    }
+}
+
+/**
+ * Ensure gallery table has modern category column.
+ */
+function ensureGallerySchema($db) {
+    ensureTableColumn($db, 'gallery', 'category', "VARCHAR(100) DEFAULT 'General'");
+}
+
+/**
+ * Ensure films table has awards, festival_status, language, country, banner, is_featured, and extended columns.
+ */
+function ensureFilmsSchema($db) {
+    $columns = [
+        'banner' => 'VARCHAR(255) DEFAULT NULL',
+        'language' => 'VARCHAR(100) DEFAULT NULL',
+        'country' => 'VARCHAR(100) DEFAULT NULL',
+        'awards' => 'TEXT',
+        'festival_status' => "VARCHAR(255) DEFAULT 'Official Selection'",
+        'is_featured' => 'TINYINT(1) DEFAULT 0',
+        'directors_statement' => 'TEXT',
+        'cinematographer' => 'VARCHAR(255)',
+        'composer' => 'VARCHAR(255)',
+        'editor' => 'VARCHAR(255)',
+        'production_company' => 'VARCHAR(255)',
+        'press_quotes' => 'TEXT',
+        'budget' => 'VARCHAR(100)',
+        'filming_locations' => 'VARCHAR(255)',
+        'aspect_ratio' => 'VARCHAR(50)',
+        'sound_mix' => 'VARCHAR(100)',
+    ];
+    foreach ($columns as $col => $def) {
+        ensureTableColumn($db, 'films', $col, $def);
+    }
+}
+
+/**
+ * Ensure editions table exists for centralized festival edition metadata.
+ */
+function ensureEditionsSchema($db) {
+    if (!$db) {
+        return;
+    }
+    static $done = false;
+    if ($done) {
+        return;
+    }
+    $done = true;
+    try {
+        $db->exec("CREATE TABLE IF NOT EXISTS editions (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            year INT UNIQUE NOT NULL,
+            title VARCHAR(255) NOT NULL,
+            subtitle VARCHAR(255) DEFAULT NULL,
+            dates_text VARCHAR(255) DEFAULT NULL,
+            venue_text VARCHAR(255) DEFAULT NULL,
+            is_active TINYINT(1) DEFAULT 1,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )");
+    } catch (Exception $e) {
+        // Ignore
+    }
+}
+
+/**
+ * Send JSON response for AJAX upload forms or fallback to flash + redirect for standard POSTs.
+ */
+function respondFormSuccess($isAjax, $redirectUrl, $message) {
+    setFlash('success', $message);
+    if ($isAjax) {
+        while (ob_get_level() > 0) {
+            ob_end_clean();
+        }
+        header('Content-Type: application/json');
+        echo json_encode(['success' => true, 'redirect' => $redirectUrl, 'message' => $message]);
+        exit();
+    }
+    redirect($redirectUrl);
+}
+
+function respondFormError($isAjax, $errorMessage) {
+    if ($isAjax) {
+        while (ob_get_level() > 0) {
+            ob_end_clean();
+        }
+        header('Content-Type: application/json');
+        echo json_encode(['success' => false, 'error' => $errorMessage]);
+        exit();
+    }
 }
 ?>

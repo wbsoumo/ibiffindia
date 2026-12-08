@@ -1,6 +1,11 @@
 <?php 
 require_once '../includes/header.php';
 
+if ($db) {
+    ensureFilmsSchema($db);
+}
+
+$isAjax = !empty($_POST['ajax_upload']) || (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest');
 $error = '';
 $film_id = $_GET['id'] ?? null;
 
@@ -45,6 +50,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $writers = sanitize($_POST['writers'] ?? '');
     $tagline = sanitize($_POST['tagline'] ?? '');
     $trailer_url = sanitize($_POST['trailer_url'] ?? '');
+    $language = sanitize($_POST['language'] ?? '');
+    $country = sanitize($_POST['country'] ?? '');
+    $festival_status = sanitize($_POST['festival_status'] ?? 'Official Selection');
+    $awards = sanitize($_POST['awards'] ?? '');
+    $is_featured = !empty($_POST['is_featured']) ? 1 : 0;
     
     // New Extended Fields
     $directors_statement = sanitize($_POST['directors_statement'] ?? '');
@@ -63,12 +73,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (!isValidEditionYear($year)) {
         $error = "Please enter a valid release year (e.g. " . date('Y') . ").";
     } else {
-        // Handle Poster Upload
+        // Handle Poster & Banner Upload
         $posterQuery = "";
+        $bannerQuery = "";
         $params = [
             $title, $director, $year, $genre, $duration, $synopsis, 
             $age_rating, $rating_score, $rating_count, $popularity_score, 
-            $writers, $tagline, $trailer_url, $directors_statement, 
+            $writers, $tagline, $trailer_url, $language, $country,
+            $festival_status, $awards, $is_featured, $directors_statement, 
             $cinematographer, $composer, $editor, $production_company, 
             $press_quotes, $budget, $filming_locations, $aspect_ratio, $sound_mix
         ];
@@ -92,39 +104,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $posterQuery = ", poster = ?";
             $params[] = trim($_POST['poster_url']);
         }
+
+        if (empty($error) && isset($_FILES['banner']) && $_FILES['banner']['error'] === UPLOAD_ERR_OK) {
+            $bannerDir = __DIR__ . '/../../assets/uploads/films/';
+            if (!is_dir($bannerDir)) {
+                mkdir($bannerDir, 0777, true);
+            }
+            $bannerExt = pathinfo($_FILES['banner']['name'], PATHINFO_EXTENSION);
+            $newBannerName = createSlug($title) . '-banner-' . time() . '.' . $bannerExt;
+            if (move_uploaded_file($_FILES['banner']['tmp_name'], $bannerDir . $newBannerName)) {
+                $bannerQuery = ", banner = ?";
+                $params[] = $newBannerName;
+            } else {
+                $error = "Failed to upload banner image.";
+            }
+        } elseif (!empty($_POST['banner_url'])) {
+            $bannerQuery = ", banner = ?";
+            $params[] = trim($_POST['banner_url']);
+        }
         
         if (empty($error) && $db) {
             $params[] = $film_id; // For WHERE clause
+            $success = false;
             try {
-                $stmt = $db->prepare("UPDATE films SET title=?, director=?, year=?, genre=?, duration=?, synopsis=?, age_rating=?, rating_score=?, rating_count=?, popularity_score=?, writers=?, tagline=?, trailer_url=?, directors_statement=?, cinematographer=?, composer=?, editor=?, production_company=?, press_quotes=?, budget=?, filming_locations=?, aspect_ratio=?, sound_mix=? $posterQuery WHERE id=?");
+                $stmt = $db->prepare("UPDATE films SET title=?, director=?, year=?, genre=?, duration=?, synopsis=?, age_rating=?, rating_score=?, rating_count=?, popularity_score=?, writers=?, tagline=?, trailer_url=?, language=?, country=?, festival_status=?, awards=?, is_featured=?, directors_statement=?, cinematographer=?, composer=?, editor=?, production_company=?, press_quotes=?, budget=?, filming_locations=?, aspect_ratio=?, sound_mix=? $posterQuery $bannerQuery WHERE id=?");
                 $success = $stmt->execute($params);
             } catch (PDOException $e) {
-                // If columns are missing (SQLSTATE 42S22), auto-migrate the table
-                if ($e->getCode() == '42S22') {
-                    $columns = [
-                        'directors_statement' => 'TEXT', 'cinematographer' => 'VARCHAR(255)',
-                        'composer' => 'VARCHAR(255)', 'editor' => 'VARCHAR(255)',
-                        'production_company' => 'VARCHAR(255)', 'press_quotes' => 'TEXT',
-                        'budget' => 'VARCHAR(100)', 'filming_locations' => 'VARCHAR(255)',
-                        'aspect_ratio' => 'VARCHAR(50)', 'sound_mix' => 'VARCHAR(100)'
-                    ];
-                    foreach ($columns as $col => $type) {
-                        try {
-                            $db->exec("ALTER TABLE films ADD COLUMN $col $type");
-                        } catch (PDOException $e2) { } // Ignore if already exists
-                    }
-                    // Retry execution after migration
-                    try {
-                        $stmt = $db->prepare("UPDATE films SET title=?, director=?, year=?, genre=?, duration=?, synopsis=?, age_rating=?, rating_score=?, rating_count=?, popularity_score=?, writers=?, tagline=?, trailer_url=?, directors_statement=?, cinematographer=?, composer=?, editor=?, production_company=?, press_quotes=?, budget=?, filming_locations=?, aspect_ratio=?, sound_mix=? $posterQuery WHERE id=?");
-                        $success = $stmt->execute($params);
-                    } catch (PDOException $e3) {
-                        $error = "DB Error: " . $e3->getMessage();
-                        $success = false;
-                    }
-                } else {
-                    $error = "DB Error: " . $e->getMessage();
-                    $success = false;
-                }
+                $error = "DB Error: " . $e->getMessage();
+                $success = false;
             }
             
             if ($success) {
@@ -152,12 +159,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                 }
 
-                setFlash('success', 'Film updated successfully.');
-                redirect('index.php');
+                respondFormSuccess($isAjax, 'index.php', 'Film updated successfully.');
             } else {
-                $error = "Failed to update film.";
+                $error = $error ?: "Failed to update film.";
             }
         }
+    }
+
+    if (!empty($error)) {
+        respondFormError($isAjax, $error);
     }
 }
 
@@ -224,7 +234,7 @@ try {
         </div>
     <?php endif; ?>
 
-    <form method="POST" enctype="multipart/form-data">
+    <form method="POST" enctype="multipart/form-data" data-upload-progress="true">
         <div class="row">
             <!-- Left Column: Core Info -->
             <div class="col-md-8">
@@ -317,6 +327,42 @@ try {
                         <div class="form-group">
                             <label>Synopsis</label>
                             <textarea name="synopsis" class="form-control" rows="5"><?php echo htmlspecialchars($film['synopsis'] ?? ''); ?></textarea>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label>Language</label>
+                                    <input type="text" name="language" class="form-control" value="<?php echo htmlspecialchars($film['language'] ?? ''); ?>" placeholder="e.g., Bengali, Hindi">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label>Country</label>
+                                    <input type="text" name="country" class="form-control" value="<?php echo htmlspecialchars($film['country'] ?? ''); ?>" placeholder="e.g., India, Bangladesh">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label>Festival Status / Laurel</label>
+                                    <?php $curStatus = $film['festival_status'] ?? 'Official Selection'; ?>
+                                    <select name="festival_status" class="form-control">
+                                        <?php foreach (['Official Selection', 'Winner', 'Jury Award', 'Special Mention', 'Finalist'] as $st): ?>
+                                            <option value="<?php echo $st; ?>" <?php echo ($curStatus === $st) ? 'selected' : ''; ?>><?php echo $st; ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Awards &amp; Honors</label>
+                            <input type="text" name="awards" class="form-control" value="<?php echo htmlspecialchars($film['awards'] ?? ''); ?>" placeholder="e.g., Best Short Film 2026">
+                        </div>
+
+                        <div class="custom-control custom-switch mt-2">
+                            <input type="checkbox" class="custom-control-input" id="isFeaturedSwitch" name="is_featured" value="1" <?php echo !empty($film['is_featured']) ? 'checked' : ''; ?>>
+                            <label class="custom-control-label font-weight-bold" for="isFeaturedSwitch">Feature on Homepage Selection</label>
                         </div>
                     </div>
                 </div>
@@ -435,6 +481,20 @@ try {
                         </div>
 
                         <div class="form-group mt-3">
+                            <label>Update Hero Banner Image</label>
+                            <div class="custom-file mb-2">
+                                <input type="file" name="banner" class="custom-file-input" id="bannerInput" accept="image/*">
+                                <label class="custom-file-label" for="bannerInput">Choose banner to upload</label>
+                            </div>
+                            <div class="input-group input-group-sm">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text"><i class="fas fa-link mr-1"></i> Or Banner URL</span>
+                                </div>
+                                <input type="text" name="banner_url" class="form-control" value="<?php echo htmlspecialchars($film['banner'] ?? ''); ?>" placeholder="https://... or filename">
+                            </div>
+                        </div>
+
+                        <div class="form-group mt-3">
                             <label>Trailer URL</label>
                             <div class="input-group">
                                 <div class="input-group-prepend">
@@ -498,6 +558,7 @@ try {
                         </div>
 
                     </div>
+                    <div class="px-3 upload-progress-anchor"></div>
                     <div class="card-footer bg-white text-right">
                         <a href="index.php" class="btn btn-default mr-2">Cancel</a>
                         <button type="submit" class="btn btn-warning font-weight-bold"><i class="fas fa-save mr-1"></i> Update Film</button>
@@ -521,6 +582,16 @@ document.addEventListener('DOMContentLoaded', function () {
                 var fileName = e.target.files[0].name;
                 var nextSibling = e.target.nextElementSibling;
                 nextSibling.innerText = fileName;
+            }
+        });
+    }
+
+    // Show selected file name in custom file input (Banner)
+    var bannerInput = document.getElementById('bannerInput');
+    if(bannerInput) {
+        bannerInput.addEventListener('change', function(e){
+            if (e.target.files.length > 0) {
+                e.target.nextElementSibling.innerText = e.target.files[0].name;
             }
         });
     }

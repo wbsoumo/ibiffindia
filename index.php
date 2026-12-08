@@ -4,11 +4,12 @@ require_once 'includes/header.php';
 require_once 'includes/navbar.php'; 
 require_once 'includes/db.php';
 
-// Fetch Featured Films (Last 4)
+// Fetch Featured Films (Last 4, prioritizing marked featured films)
 $featuredFilms = [];
 if ($db) {
+    ensureFilmsSchema($db);
     try {
-        $stmt = $db->query("SELECT * FROM films ORDER BY created_at DESC LIMIT 4");
+        $stmt = $db->query("SELECT * FROM films ORDER BY is_featured DESC, created_at DESC LIMIT 4");
         if ($stmt) {
             $featuredFilms = $stmt->fetchAll();
         }

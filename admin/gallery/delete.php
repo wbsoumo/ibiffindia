@@ -14,6 +14,12 @@ if (isset($_GET['id']) && $db) {
     $photo = $stmt->fetch();
     
     if ($photo) {
+        if (!empty($photo['image']) && strpos($photo['image'], 'http') !== 0) {
+            $filePath = __DIR__ . '/../../assets/uploads/gallery/' . $photo['image'];
+            if (file_exists($filePath)) {
+                @unlink($filePath);
+            }
+        }
         $stmt = $db->prepare("DELETE FROM gallery WHERE id = ?");
         if ($stmt->execute([$id])) {
             setFlash('success', 'Photo deleted successfully.');

@@ -38,6 +38,13 @@
             <p>Festival Schedule</p>
           </a>
         </li>
+
+        <li class="nav-item">
+          <a href="<?php echo $basePath; ?>editions.php" class="nav-link <?php echo basename($_SERVER['PHP_SELF']) == 'editions.php' ? 'active bg-gold' : ''; ?>">
+            <i class="nav-icon fas fa-award"></i>
+            <p>Editions / Years</p>
+          </a>
+        </li>
         
         <li class="nav-item">
           <a href="<?php echo $basePath; ?>messages.php" class="nav-link <?php echo basename($_SERVER['PHP_SELF']) == 'messages.php' ? 'active bg-gold' : ''; ?>">
@@ -66,6 +73,13 @@
           <a href="<?php echo $basePath; ?>homepage_media.php" class="nav-link <?php echo basename($_SERVER['PHP_SELF']) == 'homepage_media.php' ? 'active bg-gold' : ''; ?>">
             <i class="nav-icon fas fa-photo-video"></i>
             <p>Homepage Media</p>
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a href="<?php echo $basePath; ?>users.php" class="nav-link <?php echo basename($_SERVER['PHP_SELF']) == 'users.php' ? 'active bg-gold' : ''; ?>">
+            <i class="nav-icon fas fa-user-shield"></i>
+            <p>Admin Users</p>
           </a>
         </li>
 

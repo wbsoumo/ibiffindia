@@ -185,6 +185,24 @@ if ($db) {
         ['about_tagline', 'Bridging the cinematic gap between India and Bangladesh.', 'text', 'About Us Tagline', 'Page - About'],
         ['about_history_title', 'THE HEART OF IBIFF INDIA', 'text', 'History Title', 'Page - About'],
         ['about_history_text', 'Founded with a passion for storytelling...', 'textarea', 'History Text', 'Page - About'],
+
+        // Page Headers
+        ['films_page_title', 'OFFICIAL SELECTION', 'text', 'Films Page Title', 'Page Headers'],
+        ['films_page_subtitle', 'Discover the visionary cinematic works from across the globe.', 'text', 'Films Page Subtitle', 'Page Headers'],
+        ['gallery_page_title', 'FESTIVAL GALLERY', 'text', 'Gallery Page Title', 'Page Headers'],
+        ['gallery_page_subtitle', 'MOMENTS THAT DEFINE CINEMA', 'text', 'Gallery Page Subtitle', 'Page Headers'],
+        ['gallery_header_bg', 'assets/images/gallery-header.png', 'image', 'Gallery Hero Background', 'Page Headers'],
+        ['festinfo_page_title', 'FESTIVAL INFO', 'text', 'Festival Info Title', 'Page Headers'],
+        ['festinfo_page_subtitle', 'SCREENINGS, TALKS & MASTERCLASSES', 'text', 'Festival Info Subtitle', 'Page Headers'],
+
+        // Contact & Social
+        ['contact_address', 'P-191A C.I.T Road, Scheme IVM, Phool Bagan, Kolkata - 700010', 'textarea', 'Office Address', 'Contact & Social'],
+        ['contact_phone', '+91 9674933641', 'text', 'Contact Phone', 'Contact & Social'],
+        ['contact_email', 'info@ibiffindia.com', 'text', 'Contact Email', 'Contact & Social'],
+        ['social_facebook', 'https://www.facebook.com/share/1H4aNTKbbE/', 'text', 'Facebook URL', 'Contact & Social'],
+        ['social_instagram', 'https://www.instagram.com/p/DWvcu6FEhbg/?igsh=YmF6czJncjRsMTky', 'text', 'Instagram URL', 'Contact & Social'],
+        ['social_twitter', '#', 'text', 'Twitter / X URL', 'Contact & Social'],
+        ['social_youtube', 'https://youtube.com/@ibiffindia?si=bNemnijEP6h3tbXH', 'text', 'YouTube URL', 'Contact & Social'],
     ];
 
     // Synchronize missing default keys or re-categorize legacy section names
@@ -213,7 +231,9 @@ if ($db) {
         'Vision & Mission',
         'Why Join Us',
         'Moments & Memories',
-        'Page - About'
+        'Page - About',
+        'Page Headers',
+        'Contact & Social'
     ];
 
     $tempSettings = [];
@@ -276,7 +296,7 @@ if ($db) {
         </div>
     <?php endif; ?>
 
-    <form method="POST" enctype="multipart/form-data">
+    <form method="POST" enctype="multipart/form-data" data-upload-progress="true">
         <div class="card card-dark card-tabs">
             <div class="card-header p-0 pt-1">
                 <ul class="nav nav-tabs flex-wrap" id="settingsTabs" role="tablist">
@@ -290,7 +310,9 @@ if ($db) {
                         'Vision & Mission' => 'fa-bullseye',
                         'Why Join Us' => 'fa-trophy',
                         'Moments & Memories' => 'fa-images',
-                        'Page - About' => 'fa-info-circle'
+                        'Page - About' => 'fa-info-circle',
+                        'Page Headers' => 'fa-heading',
+                        'Contact & Social' => 'fa-address-book'
                     ];
                     foreach ($sections as $sec):
                         $tabId = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $sec));

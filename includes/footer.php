@@ -5,10 +5,10 @@
                 <h3 class="fw-900 mb-4">IBIFF <span class="red">INDIA</span></h3>
                 <p class="text-white-50 mb-4 opacity-75">Indo-Bangla International Film Festival. Bridging cultures through the art of cinema. Join us for a journey of storytelling excellence.</p>
                 <div class="social-links d-flex gap-3">
-                    <a href="https://www.facebook.com/share/1H4aNTKbbE/" target="_blank" class="text-white"><i class="fab fa-facebook-f"></i></a>
-                    <a href="https://www.instagram.com/p/DWvcu6FEhbg/?igsh=YmF6czJncjRsMTky" target="_blank" class="text-white"><i class="fab fa-instagram"></i></a>
-                    <a href="#" class="text-white"><i class="fab fa-twitter"></i></a>
-                    <a href="https://youtube.com/@ibiffindia?si=bNemnijEP6h3tbXH" target="_blank" class="text-white"><i class="fab fa-youtube"></i></a>
+                    <a href="<?php echo htmlspecialchars(getSetting('social_facebook', 'https://www.facebook.com/share/1H4aNTKbbE/')); ?>" target="_blank" class="text-white"><i class="fab fa-facebook-f"></i></a>
+                    <a href="<?php echo htmlspecialchars(getSetting('social_instagram', 'https://www.instagram.com/p/DWvcu6FEhbg/?igsh=YmF6czJncjRsMTky')); ?>" target="_blank" class="text-white"><i class="fab fa-instagram"></i></a>
+                    <a href="<?php echo htmlspecialchars(getSetting('social_twitter', '#')); ?>" target="_blank" class="text-white"><i class="fab fa-twitter"></i></a>
+                    <a href="<?php echo htmlspecialchars(getSetting('social_youtube', 'https://youtube.com/@ibiffindia?si=bNemnijEP6h3tbXH')); ?>" target="_blank" class="text-white"><i class="fab fa-youtube"></i></a>
                 </div>
             </div>
             <div class="col-6 col-lg-2 ms-lg-auto">
@@ -32,9 +32,9 @@
             <div class="col-lg-3">
                 <h6 class="mb-4 fw-900 text-uppercase red">Contact Info</h6>
                 <ul class="list-unstyled footer-contact small fw-bold">
-                    <li class="mb-2 text-white-50"><i class="fas fa-map-marker-alt red me-2"></i> KOLKATA, INDIA</li>
-                    <li class="mb-2 text-white-50"><i class="fas fa-phone-alt red me-2"></i> +91 9674933641</li>
-                    <li class="mb-2 text-white-50"><i class="fas fa-envelope red me-2"></i> INFO@IBIFFINDIA.COM</li>
+                    <li class="mb-2 text-white-50"><i class="fas fa-map-marker-alt red me-2"></i> <?php echo htmlspecialchars(getSetting('contact_address', 'KOLKATA, INDIA')); ?></li>
+                    <li class="mb-2 text-white-50"><i class="fas fa-phone-alt red me-2"></i> <?php echo htmlspecialchars(getSetting('contact_phone', '+91 9674933641')); ?></li>
+                    <li class="mb-2 text-white-50"><i class="fas fa-envelope red me-2"></i> <?php echo htmlspecialchars(getSetting('contact_email', 'INFO@IBIFFINDIA.COM')); ?></li>
                 </ul>
             </div>
         </div>

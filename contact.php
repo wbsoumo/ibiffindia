@@ -38,7 +38,7 @@ require_once 'includes/navbar.php';
                         </div>
                         <div>
                             <h6 class="fw-bold mb-1 text-uppercase">Our Location</h6>
-                            <p class="text-muted small mb-0">P-191A C.I.T Road, Scheme IVM, Phool Bagan, Kolkata - 700010</p>
+                            <p class="text-muted small mb-0"><?php echo htmlspecialchars(getSetting('contact_address', 'P-191A C.I.T Road, Scheme IVM, Phool Bagan, Kolkata - 700010')); ?></p>
                         </div>
                     </div>
                     <div class="d-flex mb-4">
@@ -47,7 +47,7 @@ require_once 'includes/navbar.php';
                         </div>
                         <div>
                             <h6 class="fw-bold mb-1 text-uppercase">Call Us</h6>
-                            <p class="text-muted small mb-0">+91 9674933641</p>
+                            <p class="text-muted small mb-0"><?php echo htmlspecialchars(getSetting('contact_phone', '+91 9674933641')); ?></p>
                         </div>
                     </div>
                     <div class="d-flex mb-4">
@@ -56,17 +56,17 @@ require_once 'includes/navbar.php';
                         </div>
                         <div>
                             <h6 class="fw-bold mb-1 text-uppercase">Email Us</h6>
-                            <p class="text-muted small mb-0">info@ibiffindia.com</p>
+                            <p class="text-muted small mb-0"><?php echo htmlspecialchars(getSetting('contact_email', 'info@ibiffindia.com')); ?></p>
                         </div>
                     </div>
                     
                     <div class="mt-5">
                         <h6 class="fw-bold mb-3 text-uppercase">Follow the Festival</h6>
                         <div class="social-links d-flex gap-3">
-                            <a href="https://www.facebook.com/share/1H4aNTKbbE/" target="_blank" class="btn btn-dark btn-sm rounded-circle"><i class="fab fa-facebook-f"></i></a>
-                            <a href="https://www.instagram.com/p/DWvcu6FEhbg/?igsh=YmF6czJncjRsMTky" target="_blank" class="btn btn-dark btn-sm rounded-circle"><i class="fab fa-instagram"></i></a>
-                            <a href="#" class="btn btn-dark btn-sm rounded-circle"><i class="fab fa-twitter"></i></a>
-                            <a href="https://youtube.com/@ibiffindia?si=bNemnijEP6h3tbXH" target="_blank" class="btn btn-dark btn-sm rounded-circle"><i class="fab fa-youtube"></i></a>
+                            <a href="<?php echo htmlspecialchars(getSetting('social_facebook', 'https://www.facebook.com/share/1H4aNTKbbE/')); ?>" target="_blank" class="btn btn-dark btn-sm rounded-circle"><i class="fab fa-facebook-f"></i></a>
+                            <a href="<?php echo htmlspecialchars(getSetting('social_instagram', 'https://www.instagram.com/p/DWvcu6FEhbg/?igsh=YmF6czJncjRsMTky')); ?>" target="_blank" class="btn btn-dark btn-sm rounded-circle"><i class="fab fa-instagram"></i></a>
+                            <a href="<?php echo htmlspecialchars(getSetting('social_twitter', '#')); ?>" target="_blank" class="btn btn-dark btn-sm rounded-circle"><i class="fab fa-twitter"></i></a>
+                            <a href="<?php echo htmlspecialchars(getSetting('social_youtube', 'https://youtube.com/@ibiffindia?si=bNemnijEP6h3tbXH')); ?>" target="_blank" class="btn btn-dark btn-sm rounded-circle"><i class="fab fa-youtube"></i></a>
                         </div>
                     </div>
                 </div>

@@ -1,8 +1,11 @@
 <?php 
 require_once '../includes/header.php';
 
+if ($db) {
+    ensureFilmsSchema($db);
+}
 
-
+$isAjax = !empty($_POST['ajax_upload']) || (!empty($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest');
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $title = sanitize($_POST['title']);
@@ -17,7 +20,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $popularity_score = intval($_POST['popularity_score'] ?? 0);
     $writers = sanitize($_POST['writers'] ?? '');
     $tagline = sanitize($_POST['tagline'] ?? '');
+    $language = sanitize($_POST['language'] ?? '');
+    $country = sanitize($_POST['country'] ?? '');
+    $festival_status = sanitize($_POST['festival_status'] ?? 'Official Selection');
+    $awards = sanitize($_POST['awards'] ?? '');
+    $is_featured = !empty($_POST['is_featured']) ? 1 : 0;
     $poster = ''; // Will handle file upload below
+    $banner = ''; // Will handle banner upload below
     $slug = createSlug($title) . '-' . time();
 
     if (empty($title) || empty($director)) {
@@ -25,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (!isValidEditionYear($year)) {
         $error = "Please enter a valid release year (e.g. " . date('Y') . ").";
     } else {
-        // Handle File Upload
+        // Handle Poster Upload
         if (isset($_FILES['poster']) && $_FILES['poster']['error'] === UPLOAD_ERR_OK) {
             $uploadDir = __DIR__ . '/../../assets/uploads/posters/';
             if (!is_dir($uploadDir)) {
@@ -41,11 +50,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $error = "Failed to upload poster image.";
             }
         }
+
+        // Handle Banner Upload
+        if (empty($error) && isset($_FILES['banner']) && $_FILES['banner']['error'] === UPLOAD_ERR_OK) {
+            $bannerDir = __DIR__ . '/../../assets/uploads/films/';
+            if (!is_dir($bannerDir)) {
+                mkdir($bannerDir, 0777, true);
+            }
+            $bannerExt = pathinfo($_FILES['banner']['name'], PATHINFO_EXTENSION);
+            $newBannerName = $slug . '-banner.' . $bannerExt;
+            if (move_uploaded_file($_FILES['banner']['tmp_name'], $bannerDir . $newBannerName)) {
+                $banner = $newBannerName;
+            }
+        }
         
         if (empty($error) && $db) {
             $trailer_url = sanitize($_POST['trailer_url'] ?? '');
             
-            // New Extended Fields
+            // Extended Fields
             $directors_statement = sanitize($_POST['directors_statement'] ?? '');
             $cinematographer = sanitize($_POST['cinematographer'] ?? '');
             $composer = sanitize($_POST['composer'] ?? '');
@@ -57,38 +79,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $aspect_ratio = sanitize($_POST['aspect_ratio'] ?? '');
             $sound_mix = sanitize($_POST['sound_mix'] ?? '');
             
+            $success = false;
             try {
-                $stmt = $db->prepare("INSERT INTO films (title, slug, director, year, genre, duration, synopsis, poster, age_rating, rating_score, rating_count, popularity_score, writers, tagline, trailer_url, directors_statement, cinematographer, composer, editor, production_company, press_quotes, budget, filming_locations, aspect_ratio, sound_mix) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
-                $success = $stmt->execute([$title, $slug, $director, $year, $genre, $duration, $synopsis, $poster, $age_rating, $rating_score, $rating_count, $popularity_score, $writers, $tagline, $trailer_url, $directors_statement, $cinematographer, $composer, $editor, $production_company, $press_quotes, $budget, $filming_locations, $aspect_ratio, $sound_mix]);
+                $stmt = $db->prepare("INSERT INTO films (title, slug, director, year, genre, duration, synopsis, poster, banner, age_rating, rating_score, rating_count, popularity_score, writers, tagline, trailer_url, language, country, festival_status, awards, is_featured, directors_statement, cinematographer, composer, editor, production_company, press_quotes, budget, filming_locations, aspect_ratio, sound_mix) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+                $success = $stmt->execute([$title, $slug, $director, $year, $genre, $duration, $synopsis, $poster, $banner, $age_rating, $rating_score, $rating_count, $popularity_score, $writers, $tagline, $trailer_url, $language, $country, $festival_status, $awards, $is_featured, $directors_statement, $cinematographer, $composer, $editor, $production_company, $press_quotes, $budget, $filming_locations, $aspect_ratio, $sound_mix]);
             } catch (PDOException $e) {
-                if ($e->getCode() == '42S22') {
-                    $columns = [
-                        'directors_statement' => 'TEXT', 'cinematographer' => 'VARCHAR(255)',
-                        'composer' => 'VARCHAR(255)', 'editor' => 'VARCHAR(255)',
-                        'production_company' => 'VARCHAR(255)', 'press_quotes' => 'TEXT',
-                        'budget' => 'VARCHAR(100)', 'filming_locations' => 'VARCHAR(255)',
-                        'aspect_ratio' => 'VARCHAR(50)', 'sound_mix' => 'VARCHAR(100)'
-                    ];
-                    foreach ($columns as $col => $type) {
-                        try {
-                            $db->exec("ALTER TABLE films ADD COLUMN $col $type");
-                        } catch (PDOException $e2) { }
-                    }
-                    try {
-                        $stmt = $db->prepare("INSERT INTO films (title, slug, director, year, genre, duration, synopsis, poster, age_rating, rating_score, rating_count, popularity_score, writers, tagline, trailer_url, directors_statement, cinematographer, composer, editor, production_company, press_quotes, budget, filming_locations, aspect_ratio, sound_mix) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
-                        $success = $stmt->execute([$title, $slug, $director, $year, $genre, $duration, $synopsis, $poster, $age_rating, $rating_score, $rating_count, $popularity_score, $writers, $tagline, $trailer_url, $directors_statement, $cinematographer, $composer, $editor, $production_company, $press_quotes, $budget, $filming_locations, $aspect_ratio, $sound_mix]);
-                    } catch (PDOException $e3) {
-                        $error = "DB Error: " . $e3->getMessage();
-                        $success = false;
-                    }
-                } else {
-                    $error = "DB Error: " . $e->getMessage();
-                    $success = false;
-                }
+                $error = "DB Error: " . $e->getMessage();
+                $success = false;
             }
             
             if ($success) {
-                
                 $film_id = $db->lastInsertId();
 
                 // Process Album Photos
@@ -115,12 +115,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                 }
 
-                setFlash('success', 'Film added successfully.');
-                redirect('index.php');
+                respondFormSuccess($isAjax, 'index.php', 'Film added successfully.');
             } else {
-                $error = "Failed to add film to database.";
+                $error = $error ?: "Failed to add film to database.";
             }
         }
+    }
+
+    if (!empty($error)) {
+        respondFormError($isAjax, $error);
     }
 }
 ?>
@@ -154,7 +157,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
     <?php endif; ?>
 
-    <form method="POST" enctype="multipart/form-data">
+    <form method="POST" enctype="multipart/form-data" data-upload-progress="true">
         <div class="row">
             <!-- Left Column: Core Info -->
             <div class="col-md-8">
@@ -247,6 +250,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <div class="form-group">
                             <label>Synopsis</label>
                             <textarea name="synopsis" class="form-control" rows="5" placeholder="Write a compelling synopsis..."></textarea>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label>Language</label>
+                                    <input type="text" name="language" class="form-control" placeholder="e.g., Bengali, Hindi, English">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label>Country</label>
+                                    <input type="text" name="country" class="form-control" placeholder="e.g., India, Bangladesh">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label>Festival Status / Laurel</label>
+                                    <select name="festival_status" class="form-control">
+                                        <option value="Official Selection">Official Selection</option>
+                                        <option value="Winner">Winner</option>
+                                        <option value="Jury Award">Jury Award</option>
+                                        <option value="Special Mention">Special Mention</option>
+                                        <option value="Finalist">Finalist</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Awards &amp; Honors</label>
+                            <input type="text" name="awards" class="form-control" placeholder="e.g., Best Short Film 2026, Best Cinematography">
+                        </div>
+
+                        <div class="custom-control custom-switch mt-2">
+                            <input type="checkbox" class="custom-control-input" id="isFeaturedSwitch" name="is_featured" value="1">
+                            <label class="custom-control-label font-weight-bold" for="isFeaturedSwitch">Feature on Homepage Selection</label>
                         </div>
                     </div>
                 </div>
@@ -351,6 +391,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </div>
 
                         <div class="form-group mt-3">
+                            <label>Hero Banner Image <small class="text-muted">(Optional)</small></label>
+                            <div class="custom-file">
+                                <input type="file" name="banner" class="custom-file-input" id="bannerInput" accept="image/*">
+                                <label class="custom-file-label" for="bannerInput">Choose banner...</label>
+                            </div>
+                            <small class="text-muted mt-1 d-block">Widescreen backdrop for the film details page (e.g. 1920x1080).</small>
+                        </div>
+
+                        <div class="form-group mt-3">
                             <label>Trailer URL</label>
                             <div class="input-group">
                                 <div class="input-group-prepend">
@@ -404,6 +453,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </div>
 
                     </div>
+                    <div class="px-3 upload-progress-anchor"></div>
                     <div class="card-footer bg-white text-right">
                         <a href="index.php" class="btn btn-default mr-2">Cancel</a>
                         <button type="submit" class="btn btn-warning font-weight-bold"><i class="fas fa-save mr-1"></i> Publish Film</button>
@@ -427,6 +477,16 @@ document.addEventListener('DOMContentLoaded', function () {
                 var fileName = e.target.files[0].name;
                 var nextSibling = e.target.nextElementSibling;
                 nextSibling.innerText = fileName;
+            }
+        });
+    }
+
+    // Show selected file name in custom file input (Banner)
+    var bannerInput = document.getElementById('bannerInput');
+    if(bannerInput) {
+        bannerInput.addEventListener('change', function(e){
+            if (e.target.files.length > 0) {
+                e.target.nextElementSibling.innerText = e.target.files[0].name;
             }
         });
     }

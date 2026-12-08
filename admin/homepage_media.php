@@ -208,7 +208,7 @@ if ($db) {
                     <h4 class="mb-4 pb-2 border-bottom"><?php echo $typeLabel; ?></h4>
                     
                     <!-- Upload Form -->
-                    <form method="POST" enctype="multipart/form-data" class="mb-4 bg-light p-3 border rounded">
+                    <form method="POST" enctype="multipart/form-data" class="mb-4 bg-light p-3 border rounded" data-upload-progress="true">
                         <input type="hidden" name="media_type" value="<?php echo $typeKey; ?>">
                         <div class="form-group">
                             <label>Upload New <?php echo $typeLabel; ?> (Multiple allowed)</label>
