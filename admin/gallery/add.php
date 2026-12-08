@@ -6,15 +6,20 @@ require_once '../includes/header.php';
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $title = sanitize($_POST['title']);
-    $year = intval($_POST['year']);
+    $year = normalizeYear($_POST['year'] ?? 0);
     $image = ''; // Will handle file upload below
 
     if (empty($title)) {
         $error = "Title is required.";
+    } elseif (!isValidEditionYear($year)) {
+        $error = "Please enter a valid edition year (e.g. " . date('Y') . ").";
     } else {
         // Handle File Upload
         if (isset($_FILES['image']) && $_FILES['image']['error'] === UPLOAD_ERR_OK) {
             $uploadDir = __DIR__ . '/../../assets/uploads/gallery/';
+            if (!is_dir($uploadDir)) {
+                mkdir($uploadDir, 0777, true);
+            }
             $fileExtension = pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION);
             $newFileName = 'gallery_' . time() . '_' . uniqid() . '.' . $fileExtension;
             $uploadFilePath = $uploadDir . $newFileName;
@@ -29,12 +34,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         
         if (empty($error) && $db) {
-            $stmt = $db->prepare("INSERT INTO gallery (title, year, image) VALUES (?, ?, ?)");
-            if ($stmt->execute([$title, $year, $image])) {
-                setFlash('success', 'Photo added successfully.');
-                redirect('index.php');
-            } else {
-                $error = "Failed to add photo to database.";
+            try {
+                $stmt = $db->prepare("INSERT INTO gallery (title, year, image) VALUES (?, ?, ?)");
+                if ($stmt->execute([$title, $year, $image])) {
+                    setFlash('success', 'Photo added successfully.');
+                    redirect('index.php');
+                } else {
+                    $error = "Failed to add photo to database.";
+                }
+            } catch (PDOException $e) {
+                $error = "Database error: " . $e->getMessage();
             }
         }
     }
@@ -60,7 +69,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>
                 <div class="col-md-6 mb-3">
                     <label class="form-label fw-bold">Edition Year</label>
-                    <input type="number" name="year" class="form-control" value="2024" required>
+                    <input type="number" name="year" class="form-control" value="<?php echo htmlspecialchars($_POST['year'] ?? date('Y')); ?>" placeholder="e.g. <?php echo date('Y'); ?>" required>
                 </div>
                 <div class="col-md-12 mb-4">
                     <label class="form-label fw-bold">Image File</label>

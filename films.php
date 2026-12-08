@@ -4,16 +4,22 @@ require_once 'includes/header.php';
 require_once 'includes/navbar.php'; 
 require_once 'includes/db.php';
 
-// Get current year or default
-$selectedYear = isset($_GET['year']) ? intval($_GET['year']) : 2024;
-$years = range(2024, 2017);
+// Get current year or default dynamically from DB + baseline archive years
+$yearData = getEditionYears($db, 'films');
+$years = $yearData['years'];
+$dbYears = $yearData['dbYears'];
+
+$selectedYear = isset($_GET['year']) ? normalizeYear($_GET['year']) : (!empty($dbYears) ? $dbYears[0] : $years[0]);
 
 // Fetch Films from DB
-$films = [];
-if ($db) {
-    $stmt = $db->prepare("SELECT * FROM films WHERE year = ? ORDER BY created_at DESC");
-    $stmt->execute([$selectedYear]);
-    $films = $stmt->fetchAll();
+$films = fetchByEditionYear($db, 'films', $selectedYear, 'created_at DESC');
+
+$fallbackYear = null;
+foreach ($dbYears as $dy) {
+    if ($dy !== $selectedYear) {
+        $fallbackYear = $dy;
+        break;
+    }
 }
 ?>
 
@@ -44,7 +50,9 @@ if ($db) {
                         <i class="fas fa-film fa-3x text-muted mb-4"></i>
                         <h4 class="text-muted">No films found for <?php echo $selectedYear; ?></h4>
                         <p class="text-muted">The selection for the current year is still in progress. Stay tuned!</p>
-                        <a href="films.php?year=2023" class="btn btn-outline-red mt-3">View 2023 Selection</a>
+                        <?php if ($fallbackYear !== null): ?>
+                            <a href="films.php?year=<?php echo $fallbackYear; ?>" class="btn btn-outline-red mt-3">View <?php echo $fallbackYear; ?> Selection</a>
+                        <?php endif; ?>
                     </div>
                 </div>
             <?php else: foreach($films as $film): ?>

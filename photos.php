@@ -4,16 +4,14 @@ require_once 'includes/header.php';
 require_once 'includes/navbar.php'; 
 require_once 'includes/db.php';
 
-$selectedYear = isset($_GET['year']) ? intval($_GET['year']) : 2024;
-$years = range(2024, 2017);
+$yearData = getEditionYears($db, 'gallery');
+$years = $yearData['years'];
+$dbYears = $yearData['dbYears'];
+
+$selectedYear = isset($_GET['year']) ? normalizeYear($_GET['year']) : (!empty($dbYears) ? $dbYears[0] : $years[0]);
 
 // Fetch Images from DB
-$gallery = [];
-if ($db) {
-    $stmt = $db->prepare("SELECT * FROM gallery WHERE year = ? ORDER BY uploaded_at DESC");
-    $stmt->execute([$selectedYear]);
-    $gallery = $stmt->fetchAll();
-}
+$gallery = fetchByEditionYear($db, 'gallery', $selectedYear, 'uploaded_at DESC');
 
 // Sample images if DB is empty
 $sampleImages = [

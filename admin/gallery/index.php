@@ -5,7 +5,7 @@ require_once '../includes/header.php';
 
 $gallery = [];
 if ($db) {
-    $stmt = $db->query("SELECT * FROM gallery ORDER BY uploaded_at DESC");
+    $stmt = $db->query("SELECT * FROM gallery ORDER BY year DESC, uploaded_at DESC");
     $gallery = $stmt->fetchAll();
 }
 ?>

@@ -34,7 +34,7 @@ if (isset($_GET['delete_photo'])) {
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $title = sanitize($_POST['title']);
     $director = sanitize($_POST['director']);
-    $year = intval($_POST['year']);
+    $year = normalizeYear($_POST['year'] ?? 0);
     $genre = sanitize($_POST['genre']);
     $duration = sanitize($_POST['duration']);
     $synopsis = sanitize($_POST['synopsis']);
@@ -60,6 +60,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (empty($title) || empty($director)) {
         $error = "Title and Director are required.";
+    } elseif (!isValidEditionYear($year)) {
+        $error = "Please enter a valid release year (e.g. " . date('Y') . ").";
     } else {
         // Handle Poster Upload
         $posterQuery = "";
@@ -73,6 +75,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         
         if (isset($_FILES['poster']) && $_FILES['poster']['error'] === UPLOAD_ERR_OK) {
             $uploadDir = __DIR__ . '/../../assets/uploads/posters/';
+            if (!is_dir($uploadDir)) {
+                mkdir($uploadDir, 0777, true);
+            }
             $fileExtension = pathinfo($_FILES['poster']['name'], PATHINFO_EXTENSION);
             $newFileName = createSlug($title) . '-' . time() . '.' . $fileExtension;
             $uploadFilePath = $uploadDir . $newFileName;
